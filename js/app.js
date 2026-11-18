@@ -48,8 +48,43 @@
     return contentMap[state.lang] || contentMap.de;
   }
 
+  /* Rückfallsprache: Ukrainisch → Deutsch (deutscher MakeCode-Editor),
+     Französisch/Spanisch → Englisch (englischer MakeCode-Editor) */
+  function fallbackLang(lang) {
+    return (lang === 'fr' || lang === 'es') ? 'en' : 'de';
+  }
+
+  /* Oberflächentexte: Sprache → Rückfallsprache → Deutsch (UI-Texte und ui-extra.js) */
   function getUI() {
-    return getContent().ui;
+    const fb = fallbackLang(state.lang);
+    const extra = window.UI_EXTRA || {};
+    return Object.assign({},
+      contentMap.de.ui,
+      contentMap[fb] && contentMap[fb].ui,
+      contentMap[state.lang] && contentMap[state.lang].ui,
+      extra.de, extra[fb], extra[state.lang]);
+  }
+
+  /* Adressen aus js/config.js (Eduki-Link: leer = Hinweis bleibt unsichtbar) */
+  function getConfig() {
+    return window.SITE_CONFIG || {};
+  }
+
+  /* Hinweis auf das Eduki-Paket nur zeigen, wenn eine Adresse eingetragen ist */
+  function updateEdukiHints() {
+    const url = (getConfig().edukiUrl || '').trim();
+    const ok = /^https:\/\//.test(url);
+    const show = {
+      Landing: ok && !state.path,
+      Chapter: ok && !!state.path && state.chapter === 4
+    };
+    ['Landing', 'Chapter'].forEach(k => {
+      const box = document.querySelector('#edukiHint' + k);
+      const link = document.querySelector('#edukiLink' + k);
+      if (!box || !link) return;
+      if (ok) link.href = url;
+      box.hidden = !show[k];
+    });
   }
 
   /* Get full chapter data, falling back to DE/EN for languages without full content */
@@ -63,8 +98,8 @@
     }
 
     // Fallback: use DE content with translated title/concept from current language
-    const fallbackContent = contentMap.de;
-    const fallbackChapter = fallbackContent.chapters[path][index];
+    const fallbackContent = contentMap[fallbackLang(state.lang)] || contentMap.de;
+    const fallbackChapter = (fallbackContent.chapters[path] || contentMap.de.chapters[path])[index];
     const translatedChapter = chapters && chapters[index];
 
     if (translatedChapter) {
@@ -193,7 +228,8 @@
 
     // Sidebar toggle (mobile)
     els.sidebarToggle.addEventListener('click', () => {
-      els.sidebar.classList.toggle('open');
+      const open = els.sidebar.classList.toggle('open');
+      els.sidebarToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
     });
 
     // Close sidebar when clicking content on mobile
@@ -287,23 +323,44 @@
     });
 
     // LRS state
-    if (state.lrs) {
-      document.documentElement.setAttribute('data-lrs', 'true');
-      els.btnLRS.classList.add('active');
-    }
+    applyLRS();
 
     // Python state
     if (state.python) {
       document.documentElement.setAttribute('data-python', 'true');
       if (els.btnPython) els.btnPython.classList.add('active');
     }
+    if (els.btnPython) els.btnPython.setAttribute('aria-pressed', state.python ? 'true' : 'false');
+
+    // Beschriftungen für Tooltips, Screenreader und Alt-Texte
+    $$('[data-i18n-title]').forEach(el => {
+      if (ui[el.dataset.i18nTitle]) el.title = ui[el.dataset.i18nTitle];
+    });
+    $$('[data-i18n-aria]').forEach(el => {
+      if (ui[el.dataset.i18nAria]) el.setAttribute('aria-label', ui[el.dataset.i18nAria]);
+    });
+    $$('.btn-lang').forEach(btn => {
+      btn.setAttribute('aria-pressed', btn.dataset.lang === state.lang ? 'true' : 'false');
+    });
+
+    // Seitentitel und Beschreibung
+    if (ui.pageTitle) document.title = ui.pageTitle;
+    const meta = document.querySelector('meta[name="description"]');
+    if (meta && ui.pageDesc) meta.setAttribute('content', ui.pageDesc);
+
+    updateEdukiHints();
   }
 
   /* --- LRS --- */
+  function applyLRS() {
+    document.documentElement.setAttribute('data-lrs', state.lrs ? 'true' : 'false');
+    els.btnLRS.classList.toggle('active', state.lrs);
+    els.btnLRS.setAttribute('aria-pressed', state.lrs ? 'true' : 'false');
+  }
+
   function toggleLRS() {
     state.lrs = !state.lrs;
-    document.documentElement.setAttribute('data-lrs', state.lrs.toString());
-    els.btnLRS.classList.toggle('active', state.lrs);
+    applyLRS();
     saveState();
   }
 
@@ -312,6 +369,7 @@
     state.python = !state.python;
     document.documentElement.setAttribute('data-python', state.python.toString());
     els.btnPython.classList.toggle('active', state.python);
+    els.btnPython.setAttribute('aria-pressed', state.python ? 'true' : 'false');
     saveState();
     if (state.path) {
       renderChapter();
@@ -324,6 +382,7 @@
     els.landing.hidden = false;
     els.readingView.hidden = true;
     updateProgress();
+    updateEdukiHints();
   }
 
   function showReadingView() {
@@ -421,7 +480,7 @@
     }
 
     // Narrative
-    els.narrativeText.innerHTML = chapter.narrative || '<p><em>Inhalt wird geladen...</em></p>';
+    els.narrativeText.innerHTML = chapter.narrative || '<p><em>' + (ui.loadingContent || '') + '</em></p>';
 
     // Problem
     els.problemText.innerHTML = chapter.problem || '';
@@ -455,6 +514,7 @@
     });
 
     updateProgress();
+    updateEdukiHints();
     saveState();
 
     // Animation
@@ -477,7 +537,7 @@
 
     if (chapter.diagram && window.renderDiagram) {
       // Diagramm-Beschriftung in der Sprache des Kapiteltextes (EN oder DE-Fallback)
-      const diaUi = (state.lang === 'en' && contentMap.en) ? contentMap.en.ui : contentMap.de.ui;
+      const diaUi = (contentMap[fallbackLang(state.lang)] || contentMap.de).ui;
       const svg = window.renderDiagram(chapter.diagram, {
         label: ui.diagramLabel || '',
         then: diaUi.diagramThen || 'dann',
@@ -503,6 +563,9 @@
     const pyData = getPythonData(state.chapter);
 
     let html = `<h3 class="guided-task__title">${task.title}</h3>`;
+    if (ui.blockNote) {
+      html += `<p class="block-note">${ui.blockNote}</p>`;
+    }
 
     if (task.steps) {
       task.steps.forEach((step, i) => {
@@ -590,7 +653,7 @@
     if (!state.python || !state.path) return null;
     const pyContent = window.PYTHON_CONTENT;
     if (!pyContent) return null;
-    const langData = pyContent[state.lang] || pyContent.de;
+    const langData = pyContent[state.lang] || pyContent[fallbackLang(state.lang)] || pyContent.de;
     if (!langData) return null;
     const pathData = langData[state.path];
     if (!pathData) return null;
@@ -620,7 +683,7 @@
         body += `<pre><code>${escapeHtml(pyContent.code)}</code></pre>`;
       }
       if (pyContent.tip) {
-        body += `<div class="python-section__tip"><strong>💡 Tipp:</strong> ${pyContent.tip}</div>`;
+        body += `<div class="python-section__tip"><strong>💡 ${getUI().tipLabel || ''}</strong> ${pyContent.tip}</div>`;
       }
     }
 
@@ -700,12 +763,15 @@
     els.progressText.textContent = `${ui.chapterLabel} ${current} / ${TOTAL_CHAPTERS}`;
   }
 
+  window.__getUI = getUI;
+
   /* --- Start --- */
   document.addEventListener('DOMContentLoaded', init);
 
   /* --- Teacher Solutions --- */
   (function initTeacher() {
     document.addEventListener('DOMContentLoaded', () => {
+      const ui = () => (window.__getUI ? window.__getUI() : {});
       const btnTeacher   = document.querySelector('#btnTeacher');
       const modal        = document.querySelector('#teacherModal');
       const modalClose   = document.querySelector('#teacherModalClose');
@@ -730,15 +796,16 @@
       });
 
       function renderPasswordForm() {
+        const u = ui();
         modalContent.innerHTML = `
           <div class="teacher-password">
-            <h2>Bereich für Lehrkräfte</h2>
+            <h2 id="teacherModalHeading">${u.teacherAreaTitle || ''}</h2>
             <p style="color: var(--text-secondary); font-size: 0.9rem; text-align: center;">
-              Bitte geben Sie das Passwort ein, um die Lösungen zu sehen.
+              ${u.teacherPwText || ''}
             </p>
-            <input type="password" id="teacherPwInput" placeholder="Passwort" autocomplete="off">
-            <button class="btn-submit" id="teacherPwSubmit">Anmelden</button>
-            <span class="error-msg" id="teacherPwError"></span>
+            <input type="password" id="teacherPwInput" placeholder="${u.teacherPwPlaceholder || ''}" aria-label="${u.teacherPwPlaceholder || ''}" autocomplete="off">
+            <button class="btn-submit" id="teacherPwSubmit">${u.teacherLogin || ''}</button>
+            <span class="error-msg" id="teacherPwError" role="alert"></span>
           </div>
         `;
 
@@ -752,7 +819,7 @@
             authenticated = true;
             renderSolutionsView('hare');
           } else {
-            pwError.textContent = 'Falsches Passwort.';
+            pwError.textContent = ui().teacherWrongPw || '';
             pwInput.value = '';
             pwInput.focus();
           }
@@ -791,14 +858,20 @@
           `;
         });
 
+        const u = ui();
+        const eduki = ((window.SITE_CONFIG && window.SITE_CONFIG.edukiUrl) || '').trim();
+        const edukiHtml = /^https:\/\//.test(eduki)
+          ? `<p class="eduki-hint"><a href="${eduki}" target="_blank" rel="noopener noreferrer">${u.edukiHint || ''}</a></p>` : '';
         modalContent.innerHTML = `
           <div class="teacher-solutions">
-            <h2>Lehrerlösungen</h2>
+            <h2 id="teacherModalHeading">${u.teacherSolutionsTitle || ''}</h2>
+            ${u.teacherLangNote ? `<p class="solution-note">${u.teacherLangNote}</p>` : ''}
             <div class="teacher-path-tabs">
-              <button class="teacher-path-tab ${activePath === 'hare' ? 'active' : ''}" data-path="hare">🐇 Hase</button>
-              <button class="teacher-path-tab ${activePath === 'tortoise' ? 'active' : ''}" data-path="tortoise">🐢 Schildkröte</button>
+              <button class="teacher-path-tab ${activePath === 'hare' ? 'active' : ''}" data-path="hare">🐇 ${u.hareName || ''}</button>
+              <button class="teacher-path-tab ${activePath === 'tortoise' ? 'active' : ''}" data-path="tortoise">🐢 ${u.tortoiseName || ''}</button>
             </div>
             ${chaptersHtml}
+            ${edukiHtml}
           </div>
         `;
 

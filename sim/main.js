@@ -5,6 +5,7 @@
    ============================================= */
 
 import { World } from './world.js';
+import { EXTRA } from './i18n-extra.js';
 
 /* ---------- Texte ---------- */
 const T = {
@@ -80,6 +81,16 @@ const T = {
   }
 };
 
+/* Zusatztexte (Ukrainisch, Französisch, Spanisch, Fußzeile, LRS-Modus) */
+T.de = Object.assign({}, T.de, EXTRA.de);
+T.en = Object.assign({}, T.en, EXTRA.en);
+T.uk = EXTRA.uk;
+T.fr = EXTRA.fr;
+T.es = EXTRA.es;
+/* Rückfall für fehlende Texte: Ukrainisch → Deutsch, Französisch/Spanisch → Englisch */
+const FALLBACK = { uk: 'de', fr: 'en', es: 'en', en: 'de', de: 'de' };
+const SITE_NAME = { de: 'Hase & Schildkröte', en: 'Hare & Tortoise', uk: 'Заєць і Черепаха', fr: 'Lièvre & Tortue', es: 'Liebre y Tortuga' };
+
 /* ---------- Beispielprogramme (MakeCode-JavaScript) ---------- */
 const DEMOS = {
   hare: `// Der Hase: flitzt los, weicht Hindernissen aus und schläft im Dunkeln
@@ -143,7 +154,7 @@ function store(key, val) {
 function initialLang() {
   try {
     const st = JSON.parse(localStorage.getItem('ht-state') || '{}');
-    if (st.lang === 'en') return 'en';
+    if (T[st.lang]) return st.lang;
   } catch (e) { /* egal */ }
   return 'de';
 }
@@ -161,7 +172,8 @@ const state = {
 KINDS.forEach(k => { state.slots[k] = { kind: k, worker: null, source: null, name: '', status: 'empty', display: null, motors: null, msg: '' }; });
 
 const t = key => {
-  const v = T[state.lang][key];
+  let v = T[state.lang][key];
+  if (v === undefined) v = T[FALLBACK[state.lang]][key];
   return v === undefined ? T.de[key] : v;
 };
 const animal = k => t(k);
@@ -640,9 +652,31 @@ function applyLang() {
   $$('[data-t]').forEach(el => { const v = t(el.dataset.t); if (typeof v === 'string') el.textContent = v; });
   $$('[data-tt]').forEach(el => { const v = t(el.dataset.tt); el.title = v; el.setAttribute('aria-label', v); });
   $$('.lang__btn').forEach(b => b.classList.toggle('is-on', b.dataset.lang === state.lang));
-  document.title = `${t('title')} — ${state.lang === 'en' ? 'Hare & Tortoise' : 'Hase & Schildkröte'}`;
+  $$('[data-tt-aria]').forEach(el => el.setAttribute('aria-label', t(el.dataset.ttAria)));
+  $$('.lang__btn').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === state.lang ? 'true' : 'false'));
+  document.title = `${t('title')} — ${SITE_NAME[state.lang]}`;
   renderSlots();
 }
+
+/* ---------- LRS-Modus (gemeinsamer Zustand mit der Lernseite) ---------- */
+function readShared() {
+  try { return JSON.parse(localStorage.getItem('ht-state') || '{}') || {}; } catch (e) { return {}; }
+}
+function applyLRS(on) {
+  document.documentElement.setAttribute('data-lrs', on ? 'true' : 'false');
+  const b = $('#btnLRS');
+  if (b) { b.setAttribute('aria-pressed', on ? 'true' : 'false'); b.classList.toggle('is-on', on); }
+}
+applyLRS(!!readShared().lrs);
+$('#btnLRS').addEventListener('click', () => {
+  const on = $('#btnLRS').getAttribute('aria-pressed') !== 'true';
+  applyLRS(on);
+  try {
+    const st = readShared();
+    st.lrs = on;
+    localStorage.setItem('ht-state', JSON.stringify(st));
+  } catch (e) { /* egal */ }
+});
 $$('.lang__btn').forEach(b => b.addEventListener('click', () => {
   state.lang = b.dataset.lang;
   try {
