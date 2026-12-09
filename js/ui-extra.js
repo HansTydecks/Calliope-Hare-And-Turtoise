@@ -15,7 +15,7 @@ window.UI_EXTRA = {
     footerImprint: "Impressum",
     footerPrivacy: "Datenschutz",
     footerLinks: "Links",
-    footerWorksheets: "Arbeitsblätter (PDF):", footerWsHare: "Hase (Kl. 7)", footerWsTortoise: "Schildkröte (Kl. 7)", footerWsBee: "Bienen-Waben (Kl. 8)",
+    footerWorksheets: "Arbeitsblätter (PDF):", footerWsHare: "Hase (Kl. 7)", footerWsTortoise: "Schildkröte (Kl. 7)", footerWsBee: "Biene (Kl. 8)",
     edukiHint: "Für den Unterricht: passende Arbeitsblätter und Präsentation auf Eduki",
     teacherBtn: "🔑 Lehrkräfte",
     teacherBtnTitle: "Bereich für Lehrkräfte",
@@ -51,7 +51,6 @@ window.UI_EXTRA = {
     beeGroup2: "Im Stock",
     beeGroup3: "Ausfliegen",
     beeGroup4: "Das Volk",
-    merkeCopyBee: "Das steht auch auf deiner Wabe:"
   },
   en: {
     pageTitle: "Callianimal",
@@ -64,7 +63,7 @@ window.UI_EXTRA = {
     footerImprint: "Legal notice (Impressum)",
     footerPrivacy: "Privacy (Datenschutz)",
     footerLinks: "Links",
-    footerWorksheets: "Worksheets (PDF, German):", footerWsHare: "Hare (year 7)", footerWsTortoise: "Tortoise (year 7)", footerWsBee: "Bee honeycombs (year 8)",
+    footerWorksheets: "Worksheets (PDF, German):", footerWsHare: "Hare (year 7)", footerWsTortoise: "Tortoise (year 7)", footerWsBee: "Bee (year 8)",
     edukiHint: "For your lessons: matching worksheets and presentation on Eduki (in German)",
     teacherBtn: "🔑 Teachers",
     teacherBtnTitle: "Teacher area",
@@ -100,7 +99,6 @@ window.UI_EXTRA = {
     beeGroup2: "Inside the hive",
     beeGroup3: "Flying out",
     beeGroup4: "The colony",
-    merkeCopyBee: "This is also on your honeycomb sheet:"
   },
   uk: {
     pageTitle: "Callianimal",

@@ -137,7 +137,7 @@
     ]
   };
 
-  /* ---------- Merksätze (stehen auch auf der Wabe) ---------- */
+  /* ---------- Merksätze (stehen auch auf dem Arbeitsblatt) ---------- */
   const M = {
     hatch: 'Ein Programm reagiert auf <strong>Ereignisse</strong> (Start, Knopf, dauerhaft). Eine <strong>Variable</strong> hat einen <strong>Namen</strong> und speichert einen <strong>Wert</strong> – auch Text.',
     clean: '<strong>setze</strong> überschreibt den Wert einer Variable. <strong>ändere um</strong> rechnet mit dem alten Wert weiter.',
@@ -224,7 +224,7 @@
           { title: 'Balken zeigen',
             text: `Ersetze den Flügelschlag in ${b('dauerhaft')} durch ${b('zeichne Balkendiagramm von sauber bis 10')} aus <strong>LED</strong>. Der Name beim Start bleibt.` },
           { title: 'Testen und vergleichen',
-            text: 'Drücke A fünfmal, dann B, dann A zweimal. Wie hoch ist der Balken? Prüfe deine Vermutung mit der Werte-Tabelle auf deiner Wabe.' },
+            text: 'Drücke A fünfmal, dann B, dann A zweimal. Wie hoch ist der Balken? Prüfe deine Vermutung mit der Werte-Tabelle auf dem Arbeitsblatt.' },
           { title: 'Für Schnelle',
             text: `Ist die Wabe voll (10 Zellen), soll die Biene „fertig" anzeigen. Welchen Block aus Klasse 7 brauchst du dafür?` }
         ]
@@ -443,7 +443,7 @@
           'Im <strong>dauerhaft</strong>-Block zeigt jeder Modus ein eigenes, passendes Verhalten (Bilder, Töne, RGB-LEDs, Motoren).',
           'Modus 2 (fächeln) nutzt dein Programm aus Kapitel 4, Modus 3 (verteidigen) das aus Kapitel 5.',
           'Empfängt die Biene <code>"umzug"</code>, speichert sie den Wert in <code>stock</code> und wechselt in diese Funkgruppe.',
-          'Zeichnet vorher den Zustandsplan eurer Biene auf eure Wabe: Kreise für Zustände, Pfeile für Wechsel.'
+          'Zeichnet vorher den Zustandsplan eurer Biene auf das Arbeitsblatt: Kreise für Zustände, Pfeile für Wechsel.'
         ],
         hints: [
           'Ein Tipp für Ordnung: Baut jedes Verhalten als eigene Funktion (<code>sammeln</code>, <code>faecheln</code>, …). Dann bleibt der dauerhaft-Block kurz und übersichtlich.'
