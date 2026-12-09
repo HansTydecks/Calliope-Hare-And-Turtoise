@@ -47,7 +47,7 @@ self.TsTools = self.TsTools || TsTools; // eslint-disable-line no-undef
   let sensors = {
     light: 128, temp: 21, sound: 10, btnA: false, btnB: false,
     pins: [false, false, false, false], distance: 400,
-    patrol: [false, false], heading: 0, accel: { x: 0, y: 0, z: -1023 }
+    patrol: [false, false], heading: 0, logo: false, accel: { x: 0, y: 0, z: -1023 }
   };
   let shakeUntil = -1;
 
@@ -238,6 +238,7 @@ self.TsTools = self.TsTools || TsTools; // eslint-disable-line no-undef
   const Dimension = enumOf(['X', 'Y', 'Z', 'Strength']);
   const Rotation = enumOf(['Pitch', 'Roll']);
   const DetectedSound = { Loud: 2, Quiet: 1 };
+  const TouchButtonEvent = { Pressed: 0, Touched: 1, Released: 2, LongPressed: 3 };
   const RadioPacketProperty = { SignalStrength: 2, Time: 0, SerialNumber: 1 };
   const Colors = {
     Red: 0xFF0000, Orange: 0xFFA500, Yellow: 0xFFFF00, Green: 0x00FF00, Blue: 0x0000FF,
@@ -381,8 +382,8 @@ self.TsTools = self.TsTools || TsTools; // eslint-disable-line no-undef
     runningTime: () => Math.round(now()),
     runningTimeMicros: () => Math.round(now() * 1000),
     setAccelerometerRange: () => {},
-    onLogoEvent: () => unsupported('input.onLogoEvent'),
-    logoIsPressed: () => false
+    onLogoEvent: (ev, fn) => on('logo:' + (keyOf(TouchButtonEvent, ev) || 'Pressed'), fn),
+    logoIsPressed: () => !!sensors.logo
   });
 
   /* ---------- radio ---------- */
@@ -559,7 +560,7 @@ self.TsTools = self.TsTools || TsTools; // eslint-disable-line no-undef
   const silent = n => stub(n, true);
   const env = Object.assign({
     basic, led, images, input, radio, maqueen, control, serial, pins,
-    Button, Gesture, TouchPin, Dimension, Rotation, DetectedSound, RadioPacketProperty, Colors,
+    Button, Gesture, TouchPin, TouchButtonEvent, Dimension, Rotation, DetectedSound, RadioPacketProperty, Colors,
     IconNames: SIM_DATA.IconNames, ArrowNames: SIM_DATA.ArrowNames,
     DigitalPin, AnalogPin: DigitalPin,
     randint, convertToText: v => (typeof v === 'number' ? fmtNumber(v) : String(v)),
@@ -602,6 +603,10 @@ self.TsTools = self.TsTools || TsTools; // eslint-disable-line no-undef
         break;
       case 'sound':
         fire('sound:' + (ev.s || 'Loud'));
+        break;
+      case 'logo':
+        if (ev.action === 'down') fire('logo:Touched');
+        else { fire('logo:Pressed'); fire('logo:Released'); }
         break;
       case 'radio': {
         if ((ev.group | 0) !== radioGroup) break;

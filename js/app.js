@@ -15,17 +15,33 @@
     { key: 'groupBonus2', from: 7, to: 8, bonus: true }
   ];
 
+  /* Bienenstock (Klasse 8): 3 + 2 + 2 + 2 Kapitel, keine Bonus-Stufen */
+  const BEE_GROUPS = [
+    { key: 'beeGroup1', from: 0, to: 2, bonus: false },
+    { key: 'beeGroup2', from: 3, to: 4, bonus: false },
+    { key: 'beeGroup3', from: 5, to: 6, bonus: false },
+    { key: 'beeGroup4', from: 7, to: 8, bonus: false }
+  ];
+
+  /* Bild und Name je Pfad */
+  const PATH_INFO = {
+    hare: { img: 'img/hare-select.png', name: 'hareName' },
+    tortoise: { img: 'img/tortoise-select.png', name: 'tortoiseName' },
+    bee: { img: 'img/bee-select.png', name: 'beeName' }
+  };
+
   /* Kapitel, bei denen vor dem Weiterblättern nach dem Merksatz gefragt wird */
   const MERK_CHECK_CHAPTERS = [0, 1];
 
   function getGroup(index) {
-    return GROUPS.find(g => index >= g.from && index <= g.to) || GROUPS[0];
+    const groups = state.path === 'bee' ? BEE_GROUPS : GROUPS;
+    return groups.find(g => index >= g.from && index <= g.to) || groups[0];
   }
 
   /* --- State --- */
   const state = {
     lang: 'de',
-    path: null,       // 'hare' or 'tortoise'
+    path: null,       // 'hare', 'tortoise' oder 'bee'
     chapter: 0,       // 0-indexed
     lrs: false,
     python: false,
@@ -48,8 +64,43 @@
     return contentMap[state.lang] || contentMap.de;
   }
 
+  /* Rückfallsprache: Ukrainisch → Deutsch (deutscher MakeCode-Editor),
+     Französisch/Spanisch → Englisch (englischer MakeCode-Editor) */
+  function fallbackLang(lang) {
+    return (lang === 'fr' || lang === 'es') ? 'en' : 'de';
+  }
+
+  /* Oberflächentexte: Sprache → Rückfallsprache → Deutsch (UI-Texte und ui-extra.js) */
   function getUI() {
-    return getContent().ui;
+    const fb = fallbackLang(state.lang);
+    const extra = window.UI_EXTRA || {};
+    return Object.assign({},
+      contentMap.de.ui,
+      contentMap[fb] && contentMap[fb].ui,
+      contentMap[state.lang] && contentMap[state.lang].ui,
+      extra.de, extra[fb], extra[state.lang]);
+  }
+
+  /* Adressen aus js/config.js (Eduki-Link: leer = Hinweis bleibt unsichtbar) */
+  function getConfig() {
+    return window.SITE_CONFIG || {};
+  }
+
+  /* Hinweis auf das Eduki-Paket nur zeigen, wenn eine Adresse eingetragen ist */
+  function updateEdukiHints() {
+    const url = (getConfig().edukiUrl || '').trim();
+    const ok = /^https:\/\//.test(url);
+    const show = {
+      Landing: ok && !state.path,
+      Chapter: ok && !!state.path && state.path !== 'bee' && state.chapter === 4
+    };
+    ['Landing', 'Chapter'].forEach(k => {
+      const box = document.querySelector('#edukiHint' + k);
+      const link = document.querySelector('#edukiLink' + k);
+      if (!box || !link) return;
+      if (ok) link.href = url;
+      box.hidden = !show[k];
+    });
   }
 
   /* Get full chapter data, falling back to DE/EN for languages without full content */
@@ -63,8 +114,8 @@
     }
 
     // Fallback: use DE content with translated title/concept from current language
-    const fallbackContent = contentMap.de;
-    const fallbackChapter = fallbackContent.chapters[path][index];
+    const fallbackContent = contentMap[fallbackLang(state.lang)] || contentMap.de;
+    const fallbackChapter = (fallbackContent.chapters[path] || contentMap.de.chapters[path])[index];
     const translatedChapter = chapters && chapters[index];
 
     if (translatedChapter) {
@@ -166,6 +217,8 @@
     // Story selection
     $('#chooseHare').addEventListener('click', () => selectStory('hare'));
     $('#chooseTortoise').addEventListener('click', () => selectStory('tortoise'));
+    const chooseBee = $('#chooseBee');
+    if (chooseBee) chooseBee.addEventListener('click', () => selectStory('bee'));
 
     // Language selector
     $$('.btn-lang').forEach(btn => {
@@ -193,7 +246,8 @@
 
     // Sidebar toggle (mobile)
     els.sidebarToggle.addEventListener('click', () => {
-      els.sidebar.classList.toggle('open');
+      const open = els.sidebar.classList.toggle('open');
+      els.sidebarToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
     });
 
     // Close sidebar when clicking content on mobile
@@ -287,23 +341,45 @@
     });
 
     // LRS state
-    if (state.lrs) {
-      document.documentElement.setAttribute('data-lrs', 'true');
-      els.btnLRS.classList.add('active');
-    }
+    applyLRS();
 
     // Python state
     if (state.python) {
       document.documentElement.setAttribute('data-python', 'true');
       if (els.btnPython) els.btnPython.classList.add('active');
     }
+    if (els.btnPython) els.btnPython.setAttribute('aria-pressed', state.python ? 'true' : 'false');
+
+    // Beschriftungen für Tooltips, Screenreader und Alt-Texte
+    $$('[data-i18n-title]').forEach(el => {
+      if (ui[el.dataset.i18nTitle]) el.title = ui[el.dataset.i18nTitle];
+    });
+    $$('[data-i18n-aria]').forEach(el => {
+      if (ui[el.dataset.i18nAria]) el.setAttribute('aria-label', ui[el.dataset.i18nAria]);
+    });
+    $$('.btn-lang').forEach(btn => {
+      btn.setAttribute('aria-pressed', btn.dataset.lang === state.lang ? 'true' : 'false');
+    });
+
+    // Seitentitel und Beschreibung
+    if (ui.pageTitle) document.title = ui.pageTitle;
+    const meta = document.querySelector('meta[name="description"]');
+    if (meta && ui.pageDesc) meta.setAttribute('content', ui.pageDesc);
+
+    updateEdukiHints();
+    updateSimulatorLink();
   }
 
   /* --- LRS --- */
+  function applyLRS() {
+    document.documentElement.setAttribute('data-lrs', state.lrs ? 'true' : 'false');
+    els.btnLRS.classList.toggle('active', state.lrs);
+    els.btnLRS.setAttribute('aria-pressed', state.lrs ? 'true' : 'false');
+  }
+
   function toggleLRS() {
     state.lrs = !state.lrs;
-    document.documentElement.setAttribute('data-lrs', state.lrs.toString());
-    els.btnLRS.classList.toggle('active', state.lrs);
+    applyLRS();
     saveState();
   }
 
@@ -312,6 +388,7 @@
     state.python = !state.python;
     document.documentElement.setAttribute('data-python', state.python.toString());
     els.btnPython.classList.toggle('active', state.python);
+    els.btnPython.setAttribute('aria-pressed', state.python ? 'true' : 'false');
     saveState();
     if (state.path) {
       renderChapter();
@@ -319,11 +396,24 @@
   }
 
   /* --- Views --- */
+  /* Simulator-Knopf: Bienen-Simulator in der Bienenwelt, sonst der Garten mit Hase & Schildkröte */
+  function updateSimulatorLink() {
+    const btn = document.getElementById('btnSimulator');
+    if (!btn) return;
+    const bee = state.path === 'bee' && !els.readingView.hidden;
+    btn.setAttribute('href', bee ? 'simulator.html?welt=bienen' : 'simulator.html');
+    const ui = getUI();
+    const title = bee ? (ui.openBeeSimulatorTitle || 'Bienen-Simulator in neuem Tab öffnen') : ui.openSimulatorTitle;
+    if (title) btn.setAttribute('title', title);
+  }
+
   function showLanding() {
     document.documentElement.setAttribute('data-theme', 'neutral');
     els.landing.hidden = false;
     els.readingView.hidden = true;
     updateProgress();
+    updateEdukiHints();
+    updateSimulatorLink();
   }
 
   function showReadingView() {
@@ -332,6 +422,7 @@
     els.readingView.hidden = false;
     renderSidebar();
     updateProgress();
+    updateSimulatorLink();
   }
 
   /* --- Sidebar --- */
@@ -341,13 +432,15 @@
     const path = state.path;
 
     // Animal info
-    const isHare = path === 'hare';
-    els.sidebarAnimalImg.src = isHare ? 'img/hare-select.png' : 'img/tortoise-select.png';
-    els.sidebarAnimalImg.alt = isHare ? ui.hareName : ui.tortoiseName;
-    els.sidebarAnimalName.textContent = isHare ? ui.hareName : ui.tortoiseName;
+    const info = PATH_INFO[path] || PATH_INFO.hare;
+    els.sidebarAnimalImg.src = info.img;
+    els.sidebarAnimalImg.alt = ui[info.name] || '';
+    els.sidebarAnimalName.textContent = ui[info.name] || '';
 
-    // Chapter list
-    const chapters = content.chapters[path];
+    // Chapter list (Sprachen ohne eigene Kapitel: Titel aus der Rückfallsprache)
+    const chapters = (content.chapters && content.chapters[path])
+      || (contentMap[fallbackLang(state.lang)] && contentMap[fallbackLang(state.lang)].chapters[path])
+      || contentMap.de.chapters[path] || [];
     els.chapterList.innerHTML = '';
 
     for (let i = 0; i < TOTAL_CHAPTERS; i++) {
@@ -421,7 +514,7 @@
     }
 
     // Narrative
-    els.narrativeText.innerHTML = chapter.narrative || '<p><em>Inhalt wird geladen...</em></p>';
+    els.narrativeText.innerHTML = chapter.narrative || '<p><em>' + (ui.loadingContent || '') + '</em></p>';
 
     // Problem
     els.problemText.innerHTML = chapter.problem || '';
@@ -455,6 +548,7 @@
     });
 
     updateProgress();
+    updateEdukiHints();
     saveState();
 
     // Animation
@@ -470,14 +564,14 @@
     if (chapter.merksatz) {
       html += `
         <div class="merksatz" id="merksatzBox">
-          <div class="merksatz__label">✏️ ${ui.merkeCopy || 'Schreib das in deinen Hefter:'}</div>
+          <div class="merksatz__label">✏️ ${(state.path === 'bee' && ui.merkeCopyBee) || ui.merkeCopy || 'Schreib das in deinen Hefter:'}</div>
           <p class="merksatz__text">${chapter.merksatz}</p>
         </div>`;
     }
 
     if (chapter.diagram && window.renderDiagram) {
       // Diagramm-Beschriftung in der Sprache des Kapiteltextes (EN oder DE-Fallback)
-      const diaUi = (state.lang === 'en' && contentMap.en) ? contentMap.en.ui : contentMap.de.ui;
+      const diaUi = (contentMap[fallbackLang(state.lang)] || contentMap.de).ui;
       const svg = window.renderDiagram(chapter.diagram, {
         label: ui.diagramLabel || '',
         then: diaUi.diagramThen || 'dann',
@@ -503,6 +597,9 @@
     const pyData = getPythonData(state.chapter);
 
     let html = `<h3 class="guided-task__title">${task.title}</h3>`;
+    if (ui.blockNote) {
+      html += `<p class="block-note">${ui.blockNote}</p>`;
+    }
 
     if (task.steps) {
       task.steps.forEach((step, i) => {
@@ -590,7 +687,7 @@
     if (!state.python || !state.path) return null;
     const pyContent = window.PYTHON_CONTENT;
     if (!pyContent) return null;
-    const langData = pyContent[state.lang] || pyContent.de;
+    const langData = pyContent[state.lang] || pyContent[fallbackLang(state.lang)] || pyContent.de;
     if (!langData) return null;
     const pathData = langData[state.path];
     if (!pathData) return null;
@@ -620,7 +717,7 @@
         body += `<pre><code>${escapeHtml(pyContent.code)}</code></pre>`;
       }
       if (pyContent.tip) {
-        body += `<div class="python-section__tip"><strong>💡 Tipp:</strong> ${pyContent.tip}</div>`;
+        body += `<div class="python-section__tip"><strong>💡 ${getUI().tipLabel || ''}</strong> ${pyContent.tip}</div>`;
       }
     }
 
@@ -638,6 +735,7 @@
     // Merksatz-Checker: in Kapitel 1 und 2 vor dem Weiterblättern nachfragen
     const merkKey = `${state.path}-${state.chapter}`;
     if (index > state.chapter
+        && state.path !== 'bee'
         && MERK_CHECK_CHAPTERS.includes(state.chapter)
         && !merkConfirmed.has(merkKey)) {
       askMerk(index);
@@ -700,12 +798,15 @@
     els.progressText.textContent = `${ui.chapterLabel} ${current} / ${TOTAL_CHAPTERS}`;
   }
 
+  window.__getUI = getUI;
+
   /* --- Start --- */
   document.addEventListener('DOMContentLoaded', init);
 
   /* --- Teacher Solutions --- */
   (function initTeacher() {
     document.addEventListener('DOMContentLoaded', () => {
+      const ui = () => (window.__getUI ? window.__getUI() : {});
       const btnTeacher   = document.querySelector('#btnTeacher');
       const modal        = document.querySelector('#teacherModal');
       const modalClose   = document.querySelector('#teacherModalClose');
@@ -730,15 +831,16 @@
       });
 
       function renderPasswordForm() {
+        const u = ui();
         modalContent.innerHTML = `
           <div class="teacher-password">
-            <h2>Bereich für Lehrkräfte</h2>
+            <h2 id="teacherModalHeading">${u.teacherAreaTitle || ''}</h2>
             <p style="color: var(--text-secondary); font-size: 0.9rem; text-align: center;">
-              Bitte geben Sie das Passwort ein, um die Lösungen zu sehen.
+              ${u.teacherPwText || ''}
             </p>
-            <input type="password" id="teacherPwInput" placeholder="Passwort" autocomplete="off">
-            <button class="btn-submit" id="teacherPwSubmit">Anmelden</button>
-            <span class="error-msg" id="teacherPwError"></span>
+            <input type="password" id="teacherPwInput" placeholder="${u.teacherPwPlaceholder || ''}" aria-label="${u.teacherPwPlaceholder || ''}" autocomplete="off">
+            <button class="btn-submit" id="teacherPwSubmit">${u.teacherLogin || ''}</button>
+            <span class="error-msg" id="teacherPwError" role="alert"></span>
           </div>
         `;
 
@@ -752,7 +854,7 @@
             authenticated = true;
             renderSolutionsView('hare');
           } else {
-            pwError.textContent = 'Falsches Passwort.';
+            pwError.textContent = ui().teacherWrongPw || '';
             pwInput.value = '';
             pwInput.focus();
           }
@@ -768,20 +870,22 @@
 
       function renderSolutionsView(activePath) {
         const solutions = (window.CONTENT_DE && window.CONTENT_DE.teacherSolutions) || {};
-        const hareData = solutions.hare || [];
-        const tortoiseData = solutions.tortoise || [];
-        const data = activePath === 'hare' ? hareData : tortoiseData;
+        const data = solutions[activePath] || [];
 
         const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
         let chaptersHtml = '';
-        data.forEach(item => {
+        const items = (activePath === 'bee' && solutions.queen) ? [solutions.queen, ...data] : data;
+        items.forEach(item => {
           let inner = '';
           if (item.note) {
             inner += `<p class="solution-note">${item.note}</p>`;
           }
           if (item.code) {
             inner += `<pre>${esc(item.code)}</pre>`;
+          }
+          if (item.js) {
+            inner += `<details class="hint"><summary>JavaScript (MakeCode)</summary><pre>${esc(item.js)}</pre></details>`;
           }
           chaptersHtml += `
             <div class="teacher-solution-chapter">
@@ -791,14 +895,21 @@
           `;
         });
 
+        const u = ui();
+        const eduki = ((window.SITE_CONFIG && window.SITE_CONFIG.edukiUrl) || '').trim();
+        const edukiHtml = /^https:\/\//.test(eduki)
+          ? `<p class="eduki-hint"><a href="${eduki}" target="_blank" rel="noopener noreferrer">${u.edukiHint || ''}</a></p>` : '';
         modalContent.innerHTML = `
           <div class="teacher-solutions">
-            <h2>Lehrerlösungen</h2>
+            <h2 id="teacherModalHeading">${u.teacherSolutionsTitle || ''}</h2>
+            ${u.teacherLangNote ? `<p class="solution-note">${u.teacherLangNote}</p>` : ''}
             <div class="teacher-path-tabs">
-              <button class="teacher-path-tab ${activePath === 'hare' ? 'active' : ''}" data-path="hare">🐇 Hase</button>
-              <button class="teacher-path-tab ${activePath === 'tortoise' ? 'active' : ''}" data-path="tortoise">🐢 Schildkröte</button>
+              <button class="teacher-path-tab ${activePath === 'hare' ? 'active' : ''}" data-path="hare">🐇 ${u.hareName || ''}</button>
+              <button class="teacher-path-tab ${activePath === 'tortoise' ? 'active' : ''}" data-path="tortoise">🐢 ${u.tortoiseName || ''}</button>
+              <button class="teacher-path-tab ${activePath === 'bee' ? 'active' : ''}" data-path="bee">🐝 ${u.beeTeacherTab || u.beeName || ''}</button>
             </div>
             ${chaptersHtml}
+            ${edukiHtml}
           </div>
         `;
 

@@ -5,6 +5,7 @@
    ============================================= */
 
 import { World } from './world.js';
+import { EXTRA } from './i18n-extra.js';
 
 /* ---------- Texte ---------- */
 const T = {
@@ -41,7 +42,23 @@ const T = {
     unsupported: n => `Der Block „${n}" wird im Simulator nicht unterstützt und wird übersprungen.`,
     radioSent: (who, what) => `${who} funkt: ${what}`,
     output: who => `${who} schreibt:`,
-    noWebgl: 'Dein Browser kann leider keine 3D-Grafik anzeigen (WebGL fehlt).'
+    noWebgl: 'Dein Browser kann leider keine 3D-Grafik anzeigen (WebGL fehlt).',
+    /* Bienenstock (Klasse 8) */
+    beeTitle: 'Bienen-Simulator', bee1: 'Biene 1', bee2: 'Biene 2', bee: 'Biene',
+    gStock: 'Bienenstock', gFlugroute: 'Flugroute',
+    beeDrop: 'Loslassen – deine Biene startet sofort!',
+    beeEmpty: 'Zieh die .hex-Datei deiner Biene hierher',
+    beeStep3: 'Datei hier auf die Wiese ziehen',
+    beeSensors: 'Was die Biene misst', logo: 'Logo',
+    beeHelp1: 'Biene 1 und Biene 2 sind ihr beide als Partner. Ihr könnt beide Programme gleichzeitig laufen lassen und euch Funknachrichten schicken.',
+    beeHelp2: 'Die Königin ganz unten spielt die Lehrkraft: Sie sendet in der Stock-Funkgruppe Duft, Modus und Umzug und sammelt euren Nektar.',
+    beeHelp3: 'Auf der Flugroute liegt die Linie zwischen den beiden Liniensensoren. Jeder Querstreifen ist eine Blume.',
+    queen: 'Königin', queenTitle: 'Königin (Calliope der Lehrkraft)',
+    queenGroup: 'Stock-Funkgruppe', queenHoney: 'Klassenhonig', queenModus: 'Modus',
+    queenDuft: 'Duft senden', queenNext: 'Modus weiter', queenMove: 'Umzug',
+    queenHint: 'Wie Knopf A, Knopf B und A+B auf dem Calliope der Königin.',
+    modi: ['', 'sammeln', 'fächeln', 'verteidigen', 'schwärmen'],
+    queenGoal: 'Klassenziel erreicht – die Königin spielt eine Melodie!'
   },
   en: {
     back: 'Back to lessons', title: 'Garden simulator', openMakeCode: 'Open MakeCode',
@@ -76,12 +93,134 @@ const T = {
     unsupported: n => `The block "${n}" is not supported in the simulator and is skipped.`,
     radioSent: (who, what) => `${who} radios: ${what}`,
     output: who => `${who} writes:`,
-    noWebgl: 'Sorry, your browser cannot show 3D graphics (WebGL is missing).'
+    noWebgl: 'Sorry, your browser cannot show 3D graphics (WebGL is missing).',
+    beeTitle: 'Bee simulator', bee1: 'bee 1', bee2: 'bee 2', bee: 'bee',
+    gStock: 'Beehive', gFlugroute: 'Flight route',
+    beeDrop: 'Let go – your bee starts right away!',
+    beeEmpty: "Drag your bee's .hex file here",
+    beeStep3: 'Drag the file onto the meadow',
+    beeSensors: 'What the bee measures', logo: 'Logo',
+    beeHelp1: 'Bee 1 and bee 2 are you and your partner. Both programs can run at the same time and send radio messages.',
+    beeHelp2: 'The queen at the bottom plays the teacher: she sends scent, mode and move in the hive radio group and collects your nectar.',
+    beeHelp3: 'On the flight route the line lies between the two line sensors. Every crossbar is a flower.',
+    queen: 'Queen', queenTitle: "Queen (teacher's Calliope)",
+    queenGroup: 'Hive radio group', queenHoney: 'Class honey', queenModus: 'Mode',
+    queenDuft: 'Send scent', queenNext: 'Next mode', queenMove: 'Move',
+    queenHint: "Like button A, button B and A+B on the queen's Calliope.",
+    modi: ['', 'collect', 'fan', 'defend', 'swarm'],
+    queenGoal: 'Class goal reached – the queen plays a melody!'
   }
 };
 
+/* Zusatztexte (Ukrainisch, Französisch, Spanisch, Fußzeile, LRS-Modus) */
+T.de = Object.assign({}, T.de, EXTRA.de);
+T.en = Object.assign({}, T.en, EXTRA.en);
+T.uk = EXTRA.uk;
+T.fr = EXTRA.fr;
+T.es = EXTRA.es;
+/* Rückfall für fehlende Texte: Ukrainisch → Deutsch, Französisch/Spanisch → Englisch */
+const FALLBACK = { uk: 'de', fr: 'en', es: 'en', en: 'de', de: 'de' };
+const SITE_NAME = { de: 'Hase & Schildkröte', en: 'Hare & Tortoise', uk: 'Заєць і Черепаха', fr: 'Lièvre & Tortue', es: 'Liebre y Tortuga' };
+
+/* ---------- Welt: Hase & Schildkröte oder Bienenstock ---------- */
+const BEE = /^(bienen?|bee)$/i.test(new URLSearchParams(location.search).get('welt') || '');
+if (BEE) SITE_NAME.de = 'Bienenstock', SITE_NAME.en = 'Beehive', SITE_NAME.uk = 'Вулик', SITE_NAME.fr = 'Ruche', SITE_NAME.es = 'Colmena';
+
 /* ---------- Beispielprogramme (MakeCode-JavaScript) ---------- */
 const DEMOS = {
+  bee1: `// Biene 1 – Sammlerin (Kap. 7 + 8): wartet auf den Tanz, fliegt zur Blume und liefert Nektar ab
+let paar = 1
+let ziel = 0
+let streifen = 0
+let aufStreifen = false
+radio.setGroup(paar)
+basic.showIcon(IconNames.Happy)
+radio.onReceivedValue(function (name, value) {
+    if (name == "tanz") {
+        ziel = value
+        streifen = 0
+        aufStreifen = false
+        basic.showNumber(ziel)
+    }
+})
+function schwarz (sensor: number) {
+    return maqueen.readPatrol(sensor) == 0
+}
+function schritt () {
+    let links = schwarz(maqueen.Patrol.PatrolLeft)
+    let rechts = schwarz(maqueen.Patrol.PatrolRight)
+    if (links && rechts) {
+        if (!(aufStreifen)) {
+            streifen += 1
+            aufStreifen = true
+        }
+        maqueen.motorRun(maqueen.Motors.All, maqueen.Dir.CW, 60)
+    } else {
+        aufStreifen = false
+        if (links) {
+            maqueen.motorRun(maqueen.Motors.M1, maqueen.Dir.CW, 20)
+            maqueen.motorRun(maqueen.Motors.M2, maqueen.Dir.CW, 70)
+        } else if (rechts) {
+            maqueen.motorRun(maqueen.Motors.M1, maqueen.Dir.CW, 70)
+            maqueen.motorRun(maqueen.Motors.M2, maqueen.Dir.CW, 20)
+        } else {
+            maqueen.motorRun(maqueen.Motors.All, maqueen.Dir.CW, 70)
+        }
+    }
+}
+basic.forever(function () {
+    if (ziel > 0) {
+        while (streifen < ziel) {
+            schritt()
+        }
+        maqueen.motorStop(maqueen.Motors.All)
+        basic.showIcon(IconNames.Heart)
+        radio.setGroup(100)
+        radio.sendValue("nektar", ziel)
+        radio.setGroup(paar)
+        ziel = 0
+    }
+})
+`,
+  bee2: `// Biene 2 – Kundschafterin (Kap. 6): Knopf A wählt die Blume, Knopf B tanzt und funkt sie
+let paar = 1
+let blume = 1
+radio.setGroup(paar)
+basic.showNumber(blume)
+function tanze (runden: number) {
+    for (let i = 0; i < runden; i++) {
+        basic.showLeds(\`
+            . . # . .
+            . # . # .
+            # . . . #
+            . # . # .
+            . . # . .
+            \`)
+        basic.showLeds(\`
+            . . . . .
+            . . # . .
+            . # # # .
+            . . # . .
+            . . . . .
+            \`)
+    }
+    radio.sendValue("tanz", runden)
+    basic.showNumber(runden)
+}
+input.onButtonPressed(Button.A, function () {
+    blume += 1
+    if (blume > 4) {
+        blume = 1
+    }
+    basic.showNumber(blume)
+})
+input.onButtonPressed(Button.B, function () {
+    tanze(blume)
+})
+input.onLogoEvent(TouchButtonEvent.Pressed, function () {
+    basic.showString("Kundschafterin")
+})
+`,
   hare: `// Der Hase: flitzt los, weicht Hindernissen aus und schläft im Dunkeln
 basic.showIcon(IconNames.Rabbit)
 basic.forever(function () {
@@ -129,7 +268,10 @@ basic.forever(function () {
 };
 
 /* ---------- Zustand ---------- */
-const KINDS = ['hare', 'tortoise'];
+const KINDS = BEE ? ['bee1', 'bee2'] : ['hare', 'tortoise'];
+const ICON = k => (k === 'bee1' || k === 'bee2') ? 'img/bee-select.svg' : `img/${k}-select.svg`;
+const GARDEN_KEYS = BEE ? ['stock', 'flugroute'] : ['wiese', 'hecken', 'pfad', 'begegnung'];
+const GARDEN_STORE = BEE ? 'sim-garden-bee' : 'sim-garden';
 const $ = sel => document.querySelector(sel);
 const $$ = sel => Array.from(document.querySelectorAll(sel));
 
@@ -143,17 +285,19 @@ function store(key, val) {
 function initialLang() {
   try {
     const st = JSON.parse(localStorage.getItem('ht-state') || '{}');
-    if (st.lang === 'en') return 'en';
+    if (T[st.lang]) return st.lang;
   } catch (e) { /* egal */ }
   return 'de';
 }
 
 const state = {
   lang: initialLang(),
-  selected: 'hare',
+  selected: KINDS[0],
   paused: false,
-  garden: store('sim-garden') || 'wiese',
+  garden: GARDEN_KEYS.includes(store(GARDEN_STORE)) ? store(GARDEN_STORE) : GARDEN_KEYS[0],
   env: { light: 200, temp: 21, sound: 10 },
+  logo: false,
+  queen: { group: 100, honey: 0, goal: 50, modus: 1, duft: 10 + Math.floor(Math.random() * 90) },
   buttons: { A: false, B: false },
   pins: [false, false, false, false],
   slots: {}
@@ -161,7 +305,8 @@ const state = {
 KINDS.forEach(k => { state.slots[k] = { kind: k, worker: null, source: null, name: '', status: 'empty', display: null, motors: null, msg: '' }; });
 
 const t = key => {
-  const v = T[state.lang][key];
+  let v = T[state.lang][key];
+  if (v === undefined) v = T[FALLBACK[state.lang]][key];
   return v === undefined ? T.de[key] : v;
 };
 const animal = k => t(k);
@@ -186,7 +331,7 @@ function slotHTML(k) {
   return `
   <div class="slot slot--${k}" data-kind="${k}" tabindex="0" role="button" aria-pressed="false">
     <div class="slot__head">
-      <img class="slot__icon" src="img/${k}-select.svg" alt="" width="44" height="44">
+      <img class="slot__icon" src="${ICON(k)}" alt="" width="44" height="44">
       <div class="slot__text">
         <div class="slot__name">${Animal(k)}</div>
         <div class="slot__status" data-status></div>
@@ -268,7 +413,7 @@ function updateSlots() {
   });
   const any = KINDS.some(k => state.slots[k].status !== 'empty');
   $('#emptyHint').hidden = any;
-  $('#calliopeOwner').textContent = state.lang === 'en' ? animal(state.selected) : Animal(state.selected);
+  $('#calliopeOwner').textContent = state.lang === 'en' && !BEE ? animal(state.selected) : Animal(state.selected);
 }
 
 function select(k) {
@@ -338,6 +483,7 @@ function onWorkerMessage(k, w, m) {
     case 'radio': {
       const what = m.kind === 'value' ? `${m.name} = ${m.payload}` : m.kind === 'string' ? `"${m.payload}"` : String(m.payload);
       logMsg(k, t('radioSent')(Animal(k), what), 'radio');
+      if (BEE && (m.group | 0) === state.queen.group) queenReceive(m);
       KINDS.forEach(o => {
         if (o === k) return;
         const os = state.slots[o];
@@ -375,6 +521,11 @@ function onWorkerMessage(k, w, m) {
 let pickTarget = null;
 function guessKind(name) {
   const n = (name || '').toLowerCase();
+  if (BEE) {
+    if (/biene ?2|bee ?2|kundschaft/.test(n)) return 'bee2';
+    if (/biene ?1|bee ?1/.test(n)) return 'bee1';
+    return state.slots.bee1.status === 'empty' ? 'bee1' : null;
+  }
   if (/schild|kr[öo]te|tortoise|turtle/.test(n)) return 'tortoise';
   if (/hase|hare|rabbit|bunny/.test(n)) return 'hare';
   return null;
@@ -415,6 +566,12 @@ $('#fileInput').addEventListener('change', e => {
 });
 $('#btnEmptyOpen').addEventListener('click', () => { pickTarget = null; $('#fileInput').click(); });
 $('#btnEmptyDemo').addEventListener('click', () => {
+  if (BEE) {
+    if (state.garden !== 'flugroute') setGarden('flugroute');
+    startProgram('bee2', DEMOS.bee2, t('demoName'));
+    startProgram('bee1', DEMOS.bee1, t('demoName'));
+    return;
+  }
   startProgram('hare', DEMOS.hare, t('demoName'));
 });
 
@@ -506,6 +663,11 @@ window.addEventListener('keyup', e => {
   if (b && state.buttons[b]) { buttonUp(b); document.querySelector(`.board__btn[data-btn="${b}"]`).classList.remove('is-down'); }
 });
 
+const logoBtn = $('#btnLogo');
+if (logoBtn) bindPress(logoBtn,
+  () => { state.logo = true; postAll({ type: 'event', ev: 'logo', action: 'down' }, state.selected); sendSensors(state.selected); },
+  () => { state.logo = false; postAll({ type: 'event', ev: 'logo', action: 'up' }, state.selected); sendSensors(state.selected); });
+
 let shakeT = 0;
 $('#btnShake').addEventListener('click', () => {
   shakeT = 0.6;
@@ -530,9 +692,16 @@ $('#rngTemp').addEventListener('input', e => {
 });
 
 /* ---------- Garten & Kamera ---------- */
+function renderGardenChips() {
+  $('#gardenChips').innerHTML = GARDEN_KEYS.map(g => {
+    const key = 'g' + g.charAt(0).toUpperCase() + g.slice(1);
+    return `<button class="chip" data-garden="${g}" data-t="${key}">${t(key)}</button>`;
+  }).join('');
+}
+renderGardenChips();
 function setGarden(key) {
   state.garden = key;
-  store('sim-garden', key);
+  store(GARDEN_STORE, key);
   $$('#gardenChips .chip').forEach(c => c.classList.toggle('is-on', c.dataset.garden === key));
   if (world) world.setGarden(key);
   KINDS.forEach(k => { if (state.slots[k].status === 'running') restart(k); });
@@ -573,6 +742,7 @@ function sensorsFor(k) {
     sound: clapT > 0 ? 255 : 10 + Math.round(Math.random() * 4),
     btnA: sel && state.buttons.A,
     btnB: sel && state.buttons.B,
+    logo: sel && state.logo,
     pins: sel ? state.pins.slice() : [false, false, false, false],
     distance: sense ? sense.distance : 400,
     patrol: sense ? sense.patrol : [false, false],
@@ -611,13 +781,63 @@ function updateReadout() {
   bar($('#roMR'), m && m.right);
 }
 
+/* ---------- Königin (Bienenstock): spielt den Calliope der Lehrkraft ---------- */
+function queenSend(name, value) {
+  const q = state.queen;
+  logMsg('queen', t('radioSent')(t('queen'), `${name} = ${value}`), 'radio');
+  KINDS.forEach(o => {
+    const w = state.slots[o].worker;
+    if (w) w.postMessage({ type: 'event', ev: 'radio', group: q.group, kind: 'value', name, payload: value, signal: -60, serial: 0 });
+  });
+}
+function queenReceive(m) {
+  const q = state.queen;
+  if (m.kind !== 'value') return;
+  if (m.name === 'nektar') {
+    const before = q.honey;
+    q.honey += Number(m.payload) || 0;
+    if (before < q.goal && q.honey >= q.goal) toast(t('queenGoal'));
+  } else if (m.name === 'alarm') {
+    const c = $('#queenCard');
+    if (c) { c.classList.add('is-alarm'); setTimeout(() => c.classList.remove('is-alarm'), 1500); }
+  }
+  updateQueen();
+}
+function updateQueen() {
+  const q = state.queen;
+  if (!$('#queenCard')) return;
+  $('#qGroup').textContent = q.group;
+  $('#qHoney').textContent = `${q.honey} / ${q.goal}`;
+  $('#qHoneyBar').style.width = Math.min(100, q.honey / q.goal * 100) + '%';
+  const modi = t('modi');
+  $('#qModus').textContent = `${q.modus} · ${modi[q.modus] || ''}`;
+}
+if (BEE) {
+  document.documentElement.dataset.world = 'bee';
+  $('#queenCard').hidden = false;
+  $('#queenCard').addEventListener('click', e => {
+    const b = e.target.closest('[data-q]');
+    if (!b) return;
+    const q = state.queen;
+    if (b.dataset.q === 'duft') queenSend('duft', q.duft);
+    else if (b.dataset.q === 'modus') {
+      q.modus = q.modus >= 4 ? 1 : q.modus + 1;
+      queenSend('modus', q.modus);
+    } else if (b.dataset.q === 'umzug') {
+      queenSend('umzug', q.group + 1);
+      q.group += 1;
+    }
+    updateQueen();
+  });
+}
+
 /* ---------- Meldungen ---------- */
 function logMsg(k, text, kind) {
   const log = $('#log');
   const row = document.createElement('div');
   row.className = `log__row log__row--${kind || 'info'} log__row--${k}`;
   const who = document.createElement('img');
-  who.src = `img/${k}-select.svg`; who.alt = Animal(k); who.width = 18; who.height = 18;
+  who.src = k === 'queen' ? 'img/bee-select.svg' : ICON(k); who.alt = Animal(k); who.width = 18; who.height = 18;
   const span = document.createElement('span');
   span.textContent = text;
   row.append(who, span);
@@ -640,9 +860,36 @@ function applyLang() {
   $$('[data-t]').forEach(el => { const v = t(el.dataset.t); if (typeof v === 'string') el.textContent = v; });
   $$('[data-tt]').forEach(el => { const v = t(el.dataset.tt); el.title = v; el.setAttribute('aria-label', v); });
   $$('.lang__btn').forEach(b => b.classList.toggle('is-on', b.dataset.lang === state.lang));
-  document.title = `${t('title')} — ${state.lang === 'en' ? 'Hare & Tortoise' : 'Hase & Schildkröte'}`;
+  $$('[data-tt-aria]').forEach(el => el.setAttribute('aria-label', t(el.dataset.ttAria)));
+  $$('.lang__btn').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === state.lang ? 'true' : 'false'));
+  if (BEE) {
+    const map = { title: 'beeTitle', dropHere: 'beeDrop', emptyTitle: 'beeEmpty', step3: 'beeStep3', sensors: 'beeSensors', help1: 'beeHelp1', help2: 'beeHelp2', help3: 'beeHelp3' };
+    Object.keys(map).forEach(k => $$(`[data-t="${k}"]`).forEach(el => { el.textContent = t(map[k]); }));
+    updateQueen();
+  }
+  document.title = `${t(BEE ? 'beeTitle' : 'title')} — ${SITE_NAME[state.lang]}`;
   renderSlots();
 }
+
+/* ---------- LRS-Modus (gemeinsamer Zustand mit der Lernseite) ---------- */
+function readShared() {
+  try { return JSON.parse(localStorage.getItem('ht-state') || '{}') || {}; } catch (e) { return {}; }
+}
+function applyLRS(on) {
+  document.documentElement.setAttribute('data-lrs', on ? 'true' : 'false');
+  const b = $('#btnLRS');
+  if (b) { b.setAttribute('aria-pressed', on ? 'true' : 'false'); b.classList.toggle('is-on', on); }
+}
+applyLRS(!!readShared().lrs);
+$('#btnLRS').addEventListener('click', () => {
+  const on = $('#btnLRS').getAttribute('aria-pressed') !== 'true';
+  applyLRS(on);
+  try {
+    const st = readShared();
+    st.lrs = on;
+    localStorage.setItem('ht-state', JSON.stringify(st));
+  } catch (e) { /* egal */ }
+});
 $$('.lang__btn').forEach(b => b.addEventListener('click', () => {
   state.lang = b.dataset.lang;
   try {
@@ -654,5 +901,5 @@ $$('.lang__btn').forEach(b => b.addEventListener('click', () => {
 }));
 
 applyLang();
-select('hare');
+select(KINDS[0]);
 renderMatrix();

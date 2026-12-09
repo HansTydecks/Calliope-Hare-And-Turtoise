@@ -16,7 +16,8 @@
          { if: 'Lichtstärke > 50', then: [ … ], else: [ … ] }
      ] }
    ]
-   Block-Arten (t): show | wait | var | motor | sound | radio
+   Block-Arten (t): show | wait | var | motor | sound | radio | func
+   Innere Schleife: { repeat: 'wiederhole 3-mal', body: [ … ] }
    ============================================= */
 
 (function () {
@@ -31,7 +32,9 @@
     var:     { fill: '#A50000', text: '#fff' },
     motor:   { fill: '#2E5DA8', text: '#fff' },
     sound:   { fill: '#7B3FA0', text: '#fff' },
-    radio:   { fill: '#5B6770', text: '#fff' }
+    radio:   { fill: '#5B6770', text: '#fff' },
+    func:    { fill: '#3455DB', text: '#fff' },
+    repeat:  { fill: '#1E9E3A', text: '#fff' }
   };
 
   const FONT = 12;          // px
@@ -62,10 +65,10 @@
     nodes = nodes || [];
     // Alle Befehle einer Spalte bekommen dieselbe Breite (wie in der Vorlage)
     let actW = 0;
-    nodes.forEach(n => { if (!n.if) actW = Math.max(actW, textW(n.a) + 26); });
+    nodes.forEach(n => { if (!n.if && !n.repeat) actW = Math.max(actW, textW(n.a) + 26); });
     actW = Math.max(actW, 150);
 
-    const items = nodes.map(n => n.if ? layoutIf(n) : layoutAct(n, actW));
+    const items = nodes.map(n => n.if ? layoutIf(n) : (n.repeat ? layoutRepeat(n) : layoutAct(n, actW)));
 
     let h = 0, left = 0, right = 0;
     items.forEach((it, i) => {
@@ -99,6 +102,28 @@
       draw(x, y, out) {
         out.push(`<rect x="${x - w / 2}" y="${y}" width="${w}" height="${ACT_H}" fill="${c.fill}" stroke="#000" stroke-width="1"/>`);
         out.push(`<text x="${x}" y="${y + ACT_H / 2 + 4}" text-anchor="middle" fill="${c.text}">${esc(n.a)}</text>`);
+      }
+    };
+  }
+
+  /* Innere Zählschleife: Kopf-Block, Rumpf, Rücklauf links zum Kopf */
+  function layoutRepeat(n) {
+    const c = COLORS.repeat;
+    const body = layoutSeq(n.body);
+    const hw = Math.max(textW(n.repeat) + 26, 150) / 2;
+    const loopX = Math.max(hw, body.left) + LOOP_M;
+    const bodyTop = ACT_H + GAP_V;
+    const h = bodyTop + body.h + 16;
+    return {
+      left: loopX, right: Math.max(hw, body.right), h, firstH: ACT_H, halfW: hw,
+      draw(x, y, out) {
+        out.push(`<rect x="${x - hw}" y="${y}" width="${hw * 2}" height="${ACT_H}" rx="6" ry="6" fill="${c.fill}" stroke="#000" stroke-width="1"/>`);
+        out.push(`<text x="${x}" y="${y + ACT_H / 2 + 4}" text-anchor="middle" fill="${c.text}">${esc(n.repeat)}</text>`);
+        arrow(out, x, y + ACT_H, x, y + bodyTop);
+        body.draw(x, y + bodyTop, out);
+        const bottom = y + bodyTop + body.h;
+        out.push(`<polyline points="${x},${bottom} ${x},${bottom + 8} ${x - loopX},${bottom + 8} ${x - loopX},${y + ACT_H / 2} ${x - hw},${y + ACT_H / 2}" fill="none" stroke="${c.fill}" stroke-width="1.6" marker-end="url(#${markerId})"/>`);
+        line(out, [[x, bottom + 8], [x, y + h]]);
       }
     };
   }
