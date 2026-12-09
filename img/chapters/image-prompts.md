@@ -206,9 +206,9 @@ A beautiful, climactic storybook illustration from the tortoise's perspective of
 
 ---
 
-## Bienenstock (Klasse 8) — `img/bee-select.svg`, `img/chapters/bee/b1.svg` … `b9.svg`
+## Bienenstock (Klasse 8) — `img/bee-select.png`, `img/chapters/bee/b1.png` … `b9.png`
 
-Die Bienen-Bilder sind zurzeit einfache SVG-Zeichnungen. Wer sie durch Aquarell-Bilder im Stil der Hase-und-Schildkröte-Bilder ersetzen möchte, kann diese Prompts nutzen (Stil-Suffix von oben anhängen, Dateiname beibehalten oder in `js/content-bienen-de.js` anpassen).
+Erzeugt mit fal (`google/nano-banana-3/edit`). Stilreferenzen: `img/hare-select.png`, `img/chapters/hare/h7.png`, `img/chapters/tortoise/t3.png`; für b1–b9 zusätzlich `bee-select.png`, damit die Biene in allen Bildern gleich aussieht. Auf 768 px verkleinert.
 
 - **bee-select** — A friendly young worker bee sitting on a glowing Calliope mini circuit board inside a honeycomb, honey-gold and warm amber watercolor, curious eyes, translucent wings. No text.
 - **b1 Schlüpfen** — A young bee hatching from a wax honeycomb cell, cracking the cap, small LED lights glowing on a circuit board nearby. No text.

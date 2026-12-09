@@ -27,7 +27,7 @@
   const PATH_INFO = {
     hare: { img: 'img/hare-select.png', name: 'hareName' },
     tortoise: { img: 'img/tortoise-select.png', name: 'tortoiseName' },
-    bee: { img: 'img/bee-select.svg', name: 'beeName' }
+    bee: { img: 'img/bee-select.png', name: 'beeName' }
   };
 
   /* Kapitel, bei denen vor dem Weiterblättern nach dem Merksatz gefragt wird */

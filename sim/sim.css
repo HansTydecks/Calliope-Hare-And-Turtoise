@@ -423,3 +423,4 @@ button:disabled { cursor: default; opacity: 0.4; }
 @keyframes queenAlarm { to { background: #ffd6d6; border-color: #d33; } }
 .honey { display: inline-block; vertical-align: middle; width: 70px; height: 8px; border-radius: 999px; background: #f1e3bd; overflow: hidden; margin-left: 0.3rem; }
 .honey span { display: block; height: 100%; width: 0; background: #e0a800; transition: width .3s; }
+.sim-footer .footer-downloads { margin-top: 0.3rem; }

@@ -16,18 +16,18 @@ window.CONTENT_UK.chapters = (function () {
   /* ---------- Ablaufdiagramme (Blocknamen bleiben deutsch) ---------- */
   const breathe = (ms) => [
     { a: 'zeige LEDs: großes Herz' },
-    { a: `pausiere ${ms} ms`, t: 'wait' },
+    { a: `pausiere (ms) ${ms}`, t: 'wait' },
     { a: 'zeige LEDs: kleines Herz' },
-    { a: `pausiere ${ms} ms`, t: 'wait' }
+    { a: `pausiere (ms) ${ms}`, t: 'wait' }
   ];
 
   const D = {
     sequence: (ms, symbol) => [
       { event: 'beim Start', body: [
         { a: 'zeige LEDs: Herz' },
-        { a: `pausiere ${ms} ms`, t: 'wait' },
+        { a: `pausiere (ms) ${ms}`, t: 'wait' },
         { a: `zeige Symbol: ${symbol}` },
-        { a: `pausiere ${ms} ms`, t: 'wait' },
+        { a: `pausiere (ms) ${ms}`, t: 'wait' },
         { a: 'Bildschirminhalt löschen' }
       ] }
     ],
@@ -41,9 +41,9 @@ window.CONTENT_UK.chapters = (function () {
     ],
     buttons: (think) => {
       const react = (what) => [
-        ...(think ? [{ a: 'pausiere 1000 ms (nachdenken)', t: 'wait' }] : []),
+        ...(think ? [{ a: 'pausiere (ms) 1000 (nachdenken)', t: 'wait' }] : []),
         { a: `zeige Symbol: ${what}` },
-        { a: 'pausiere 500 ms', t: 'wait' },
+        { a: 'pausiere (ms) 500', t: 'wait' },
         { a: 'Bildschirminhalt löschen' }
       ];
       return [
@@ -94,9 +94,9 @@ window.CONTENT_UK.chapters = (function () {
       { event: 'beim Start', body: [{ a: `setze pause auf ${ms}`, t: 'var' }] },
       { event: 'dauerhaft', loop: true, body: [
         { a: 'zeige LEDs: großes Herz' },
-        { a: 'pausiere (pause) ms', t: 'wait' },
+        { a: 'pausiere (ms) pause', t: 'wait' },
         { a: 'zeige LEDs: kleines Herz' },
-        { a: 'pausiere (pause) ms', t: 'wait' }
+        { a: 'pausiere (ms) pause', t: 'wait' }
       ] }
     ]
   };
