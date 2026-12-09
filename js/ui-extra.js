@@ -5,7 +5,7 @@
    ============================================= */
 window.UI_EXTRA = {
   de: {
-    pageTitle: "Hase & Schildkröte — Eine algorithmische Reise",
+    pageTitle: "Callianimal",
     pageDesc: "Lerne Programmieren mit dem Calliope mini. Wähle deine Geschichte: Der Hase oder die Schildkröte.",
     lrs: "LRS-Modus",
     lrsTitle: "LRS-Modus ein- oder ausschalten: größere, klarere Schrift und mehr Abstand zum Lesen",
@@ -54,7 +54,7 @@ window.UI_EXTRA = {
     merkeCopyBee: "Das steht auch auf deiner Wabe:"
   },
   en: {
-    pageTitle: "Hare & Tortoise — An Algorithmic Journey",
+    pageTitle: "Callianimal",
     pageDesc: "Learn programming with the Calliope mini. Choose your story: the hare or the tortoise.",
     lrs: "Dyslexia mode",
     lrsTitle: "Turn dyslexia mode on or off: larger, clearer text and more spacing for easier reading",
@@ -103,7 +103,7 @@ window.UI_EXTRA = {
     merkeCopyBee: "This is also on your honeycomb sheet:"
   },
   uk: {
-    pageTitle: "Заєць і Черепаха — Алгоритмічна подорож",
+    pageTitle: "Callianimal",
     pageDesc: "Вчися програмувати з Calliope mini. Обери свою історію: Заєць або Черепаха.",
     lrs: "Режим для дислексії",
     lrsTitle: "Увімкнути або вимкнути режим для дислексії: більший чіткий шрифт і більші відступи для зручнішого читання",
@@ -140,7 +140,7 @@ window.UI_EXTRA = {
     openSimulatorTitle: "Відкрити симулятор саду в новій вкладці"
   },
   fr: {
-    pageTitle: "Lièvre & Tortue — Un voyage algorithmique",
+    pageTitle: "Callianimal",
     pageDesc: "Apprends à programmer avec le Calliope mini. Choisis ton histoire : le lièvre ou la tortue.",
     lrs: "Mode dyslexie",
     lrsTitle: "Activer ou désactiver le mode dyslexie : texte plus gros et plus clair, plus d'espace pour mieux lire",
@@ -177,7 +177,7 @@ window.UI_EXTRA = {
     openSimulatorTitle: "Ouvrir le simulateur de jardin dans un nouvel onglet"
   },
   es: {
-    pageTitle: "Liebre y Tortuga — Un viaje algorítmico",
+    pageTitle: "Callianimal",
     pageDesc: "Aprende a programar con el Calliope mini. Elige tu historia: la liebre o la tortuga.",
     lrs: "Modo dislexia",
     lrsTitle: "Activar o desactivar el modo dislexia: letra más grande y clara, y más espacio para leer mejor",

@@ -218,7 +218,9 @@
     $('#chooseHare').addEventListener('click', () => selectStory('hare'));
     $('#chooseTortoise').addEventListener('click', () => selectStory('tortoise'));
     const chooseBee = $('#chooseBee');
-    if (chooseBee) chooseBee.addEventListener('click', () => selectStory('bee'));
+    const beeReady = !!(contentMap.de && contentMap.de.chapters && contentMap.de.chapters.bee);
+    if (chooseBee && beeReady) chooseBee.addEventListener('click', () => selectStory('bee'));
+    else if (chooseBee) chooseBee.closest('.grade8').hidden = true; // Inhalte fehlen: keine tote Karte zeigen
 
     // Language selector
     $$('.btn-lang').forEach(btn => {

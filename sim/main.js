@@ -4,8 +4,8 @@
    Calliope-Bedienfeld, Sensoren an die Worker schicken.
    ============================================= */
 
-import { World } from './world.js';
-import { EXTRA } from './i18n-extra.js';
+import { World } from './world.js?v=20261209b';
+import { EXTRA } from './i18n-extra.js?v=20261209b';
 
 /* ---------- Texte ---------- */
 const T = {
@@ -120,11 +120,9 @@ T.fr = EXTRA.fr;
 T.es = EXTRA.es;
 /* Rückfall für fehlende Texte: Ukrainisch → Deutsch, Französisch/Spanisch → Englisch */
 const FALLBACK = { uk: 'de', fr: 'en', es: 'en', en: 'de', de: 'de' };
-const SITE_NAME = { de: 'Hase & Schildkröte', en: 'Hare & Tortoise', uk: 'Заєць і Черепаха', fr: 'Lièvre & Tortue', es: 'Liebre y Tortuga' };
 
 /* ---------- Welt: Hase & Schildkröte oder Bienenstock ---------- */
 const BEE = /^(bienen?|bee)$/i.test(new URLSearchParams(location.search).get('welt') || '');
-if (BEE) SITE_NAME.de = 'Bienenstock', SITE_NAME.en = 'Beehive', SITE_NAME.uk = 'Вулик', SITE_NAME.fr = 'Ruche', SITE_NAME.es = 'Colmena';
 
 /* ---------- Beispielprogramme (MakeCode-JavaScript) ---------- */
 const DEMOS = {
@@ -433,7 +431,7 @@ function startProgram(k, source, name) {
   s.status = 'running';
   s.display = null;
   if (world) { world.addRobot(k); world.resetRobot(k); }
-  const w = new Worker('sim/worker.js');
+  const w = new Worker('sim/worker.js?v=20261209b');
   s.worker = w;
   w.onmessage = e => onWorkerMessage(k, w, e.data);
   w.onerror = e => { e.preventDefault(); onWorkerMessage(k, w, { type: 'error', stage: 'run', message: e.message }); };
@@ -867,7 +865,7 @@ function applyLang() {
     Object.keys(map).forEach(k => $$(`[data-t="${k}"]`).forEach(el => { el.textContent = t(map[k]); }));
     updateQueen();
   }
-  document.title = `${t(BEE ? 'beeTitle' : 'title')} — ${SITE_NAME[state.lang]}`;
+  document.title = `Callianimal – ${t(BEE ? 'beeTitle' : 'title')}`;
   renderSlots();
 }
 

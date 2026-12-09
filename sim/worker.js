@@ -5,7 +5,7 @@
    ============================================= */
 
 /* global importScripts, SIM_DATA, SimCompile */
-importScripts('vendor/ts-tools.js', 'sim-data.js', 'compile.js');
+importScripts('vendor/ts-tools.js', 'sim-data.js?v=20261209b', 'compile.js?v=20261209b');
 self.TsTools = self.TsTools || TsTools; // eslint-disable-line no-undef
 
 (function () {
