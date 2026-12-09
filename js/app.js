@@ -367,6 +367,7 @@
     if (meta && ui.pageDesc) meta.setAttribute('content', ui.pageDesc);
 
     updateEdukiHints();
+    updateSimulatorLink();
   }
 
   /* --- LRS --- */
@@ -395,12 +396,24 @@
   }
 
   /* --- Views --- */
+  /* Simulator-Knopf: Bienen-Simulator in der Bienenwelt, sonst der Garten mit Hase & Schildkröte */
+  function updateSimulatorLink() {
+    const btn = document.getElementById('btnSimulator');
+    if (!btn) return;
+    const bee = state.path === 'bee' && !els.readingView.hidden;
+    btn.setAttribute('href', bee ? 'simulator.html?welt=bienen' : 'simulator.html');
+    const ui = getUI();
+    const title = bee ? (ui.openBeeSimulatorTitle || 'Bienen-Simulator in neuem Tab öffnen') : ui.openSimulatorTitle;
+    if (title) btn.setAttribute('title', title);
+  }
+
   function showLanding() {
     document.documentElement.setAttribute('data-theme', 'neutral');
     els.landing.hidden = false;
     els.readingView.hidden = true;
     updateProgress();
     updateEdukiHints();
+    updateSimulatorLink();
   }
 
   function showReadingView() {
@@ -409,6 +422,7 @@
     els.readingView.hidden = false;
     renderSidebar();
     updateProgress();
+    updateSimulatorLink();
   }
 
   /* --- Sidebar --- */

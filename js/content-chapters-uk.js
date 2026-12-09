@@ -36,7 +36,7 @@ window.CONTENT_UK.chapters = (function () {
     ],
     sensor: (ms, threshold) => [
       { event: 'dauerhaft', loop: true, body: [
-        { if: `Lichtstärke > ${threshold}`, then: breathe(ms), else: [{ a: 'zeige Zeichenfolge "z"' }] }
+        { if: `Lichtstärke > ${threshold}`, then: breathe(ms), else: [{ a: 'zeige Text "z"' }] }
       ] }
     ],
     buttons: (think) => {
@@ -60,7 +60,7 @@ window.CONTENT_UK.chapters = (function () {
               then: [{ a: `Motor beide vorwärts Tempo ${speed}`, t: 'motor' }, { a: 'Atem-Animation' }],
               else: [{ a: 'Motor beide anhalten', t: 'motor' }] }
           ],
-          else: [{ a: 'Motor beide anhalten', t: 'motor' }, { a: 'zeige Zeichenfolge "z"' }] }
+          else: [{ a: 'Motor beide anhalten', t: 'motor' }, { a: 'zeige Text "z"' }] }
       ] }
     ],
     /* Bonus: allgemeine Beispiele, nicht die Lösung */
@@ -226,7 +226,7 @@ window.CONTENT_UK.chapters = (function () {
             { title: 'Додай анімацію неспання',
               text: 'Перенеси свою анімацію дихання (велике серце, пауза, мале серце, пауза) у частину <strong>dann</strong>.' },
             { title: 'Додай режим сну',
-              text: `У частину <strong>sonst</strong> додай ${b('zeige Zeichenfolge "z"')}. Заєць спить.` },
+              text: `У частину <strong>sonst</strong> додай ${b('zeige Text "z"')}. Заєць спить.` },
             { title: 'Перевір зі світлом і тінню',
               text: 'Постав у симуляторі низьку яскравість світла → заєць спить. Постав високу → він прокидається.',
               textHw: 'Завантаж програму. Закрий сенсор → заєць спить. Увімкни світло → він прокидається.' }
@@ -517,7 +517,7 @@ window.CONTENT_UK.chapters = (function () {
             { title: 'Додай анімацію неспання',
               text: 'Перенеси свою анімацію дихання (велике серце, пауза, мале серце, пауза) у частину <strong>dann</strong>.' },
             { title: 'Додай режим спокою',
-              text: `У частину <strong>sonst</strong> додай ${b('zeige Zeichenfolge "z"')}. Черепаха відпочиває.` },
+              text: `У частину <strong>sonst</strong> додай ${b('zeige Text "z"')}. Черепаха відпочиває.` },
             { title: 'Перевір зі світлом і тінню',
               text: 'Постав у симуляторі низьку яскравість світла → черепаха відпочиває. Постав високу → вона прокидається.',
               textHw: 'Завантаж програму. Закрий сенсор → черепаха відпочиває. Багато світла → вона прокидається.' }

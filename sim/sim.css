@@ -411,3 +411,15 @@ button:disabled { cursor: default; opacity: 0.4; }
   .sim-top__right { flex-wrap: wrap; justify-content: flex-end; margin-left: auto; gap: 0.3rem; max-width: 100%; }
   .lang__btn { padding: 0.25rem 0.4rem; }
 }
+
+/* ===== Bienenstock (?welt=bienen) ===== */
+:root[data-world="bee"] { --tortoise-primary: #b7791f; --tortoise-bg: #fff8e6; --tortoise-light: #fdeec4; --hare-primary: #7b4fd6; }
+.slot--bee1.is-selected { border-color: #d69e2e; background: #fff8e6; }
+.slot--bee2.is-selected { border-color: #7b4fd6; background: #f4effd; }
+.queen { border: 2px solid #e0b04a; background: linear-gradient(#fffaf0, #fff3d6); }
+.queen .card__title { display: flex; align-items: center; gap: 0.4rem; }
+.queen .pill b { font-weight: 800; color: #8a5a00; }
+.queen.is-alarm { animation: queenAlarm 0.25s 5 alternate; }
+@keyframes queenAlarm { to { background: #ffd6d6; border-color: #d33; } }
+.honey { display: inline-block; vertical-align: middle; width: 70px; height: 8px; border-radius: 999px; background: #f1e3bd; overflow: hidden; margin-left: 0.3rem; }
+.honey span { display: block; height: 100%; width: 0; background: #e0a800; transition: width .3s; }

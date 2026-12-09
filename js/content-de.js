@@ -36,7 +36,7 @@ window.CONTENT_DE = (function () {
     ],
     sensor: (ms, threshold) => [
       { event: 'dauerhaft', loop: true, body: [
-        { if: `Lichtstärke > ${threshold}`, then: breathe(ms), else: [{ a: 'zeige Zeichenfolge "z"' }] }
+        { if: `Lichtstärke > ${threshold}`, then: breathe(ms), else: [{ a: 'zeige Text "z"' }] }
       ] }
     ],
     buttons: (think) => {
@@ -60,7 +60,7 @@ window.CONTENT_DE = (function () {
               then: [{ a: `Motor beide vorwärts Tempo ${speed}`, t: 'motor' }, { a: 'Atem-Animation' }],
               else: [{ a: 'Motor beide anhalten', t: 'motor' }] }
           ],
-          else: [{ a: 'Motor beide anhalten', t: 'motor' }, { a: 'zeige Zeichenfolge "z"' }] }
+          else: [{ a: 'Motor beide anhalten', t: 'motor' }, { a: 'zeige Text "z"' }] }
       ] }
     ],
     /* Bonus: allgemeine Beispiele, nicht die Lösung */
@@ -267,7 +267,7 @@ window.CONTENT_DE = (function () {
               { title: 'Wach-Animation einfügen',
                 text: 'Schiebe deine Atem-Animation (großes Herz, Pause, kleines Herz, Pause) in den <strong>dann</strong>-Teil.' },
               { title: 'Schlaf-Modus einfügen',
-                text: `In den <strong>sonst</strong>-Teil kommt ${b('zeige Zeichenfolge "z"')}. Der Hase schläft.` },
+                text: `In den <strong>sonst</strong>-Teil kommt ${b('zeige Text "z"')}. Der Hase schläft.` },
               { title: 'Teste mit Licht und Schatten',
                 text: 'Stelle im Simulator die Lichtstärke niedrig → der Hase schläft. Stelle sie hoch → er wacht auf.',
                 textHw: 'Lade das Programm herunter. Bedecke den Sensor → der Hase schläft. Licht an → er wacht auf.' }
@@ -558,7 +558,7 @@ window.CONTENT_DE = (function () {
               { title: 'Wach-Animation einfügen',
                 text: 'Schiebe deine Atem-Animation (großes Herz, Pause, kleines Herz, Pause) in den <strong>dann</strong>-Teil.' },
               { title: 'Ruhe-Modus einfügen',
-                text: `In den <strong>sonst</strong>-Teil kommt ${b('zeige Zeichenfolge "z"')}. Die Schildkröte ruht.` },
+                text: `In den <strong>sonst</strong>-Teil kommt ${b('zeige Text "z"')}. Die Schildkröte ruht.` },
               { title: 'Teste mit Licht und Schatten',
                 text: 'Stelle im Simulator die Lichtstärke niedrig → die Schildkröte ruht. Stelle sie hoch → sie wacht auf.',
                 textHw: 'Lade das Programm herunter. Bedecke den Sensor → die Schildkröte ruht. Viel Licht → sie wacht auf.' }
@@ -811,7 +811,7 @@ dauerhaft
         zeige LEDs          (Atem-Muster groß)
         pausiere (ms) 300
     sonst
-        zeige Zeichenfolge "z"`
+        zeige Text "z"`
       },
       {
         chapter: 4,
@@ -844,7 +844,7 @@ dauerhaft
             Motor beide anhalten
     sonst
         Motor beide anhalten
-        zeige Zeichenfolge "z"`
+        zeige Text "z"`
       },
       {
         chapter: 6,
@@ -945,7 +945,7 @@ dauerhaft
         zeige LEDs          (Atem-Muster groß)
         pausiere (ms) 600
     sonst
-        zeige Zeichenfolge "z"`
+        zeige Text "z"`
       },
       {
         chapter: 4,
@@ -978,7 +978,7 @@ dauerhaft
             Motor beide anhalten
     sonst
         Motor beide anhalten
-        zeige Zeichenfolge "z"`
+        zeige Text "z"`
       },
       {
         chapter: 6,

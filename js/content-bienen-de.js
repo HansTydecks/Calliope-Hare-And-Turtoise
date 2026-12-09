@@ -35,9 +35,9 @@
       ] },
       { event: 'dauerhaft', loop: true, body: [
         { a: 'zeige LEDs: Flügel oben' },
-        { a: 'pausiere 150 ms', t: 'wait' },
+        { a: 'pausiere (ms) 150', t: 'wait' },
         { a: 'zeige LEDs: Flügel unten' },
-        { a: 'pausiere 150 ms', t: 'wait' }
+        { a: 'pausiere (ms) 150', t: 'wait' }
       ] },
       { event: 'wenn Knopf A gedrückt', body: [
         { a: 'spiele Ton Mittleres C', t: 'sound' }
@@ -54,7 +54,7 @@
     nurse: [
       { event: 'wenn Knopf A gedrückt', body: [{ a: 'ändere hunger um -3', t: 'var' }] },
       { event: 'dauerhaft', loop: true, body: [
-        { a: 'pausiere 2000 ms', t: 'wait' },
+        { a: 'pausiere (ms) 2000', t: 'wait' },
         { a: 'ändere hunger um 1', t: 'var' },
         { if: 'hunger > 8',
           then: [{ a: 'zeige Symbol: traurig' }, { a: 'spiele Ton', t: 'sound' }],
@@ -90,7 +90,7 @@
     ],
     dance: [
       { event: 'Funktion tanze(runden)', body: [
-        { repeat: 'wiederhole runden-mal', body: [
+        { repeat: 'wiederhole runden mal', body: [
           { a: 'zeige LEDs: Tanz links' },
           { a: 'zeige LEDs: Tanz rechts' }
         ] },
@@ -145,7 +145,7 @@
     fan: 'Bei <strong>wenn – sonst wenn – sonst</strong> prüft der Calliope von oben nach unten. Nur der <strong>erste</strong> wahre Fall wird ausgeführt.',
     guard: 'Über <strong>Funk</strong> hören sich nur Geräte in derselben <strong>Funkgruppe</strong>. <strong>UND</strong>: beides muss stimmen. <strong>ODER</strong>: eins reicht. <strong>NICHT</strong> dreht wahr und falsch um.',
     dance: 'Eine <strong>Funktion</strong> ist ein Befehl, den ich selbst baue und mit Namen <strong>aufrufe</strong>. Ein <strong>Parameter</strong> gibt ihr beim Aufruf einen Wert mit.',
-    collect: '<strong>dauerhaft</strong> läuft endlos, <strong>wiederhole n-mal</strong> zählt, <strong>solange</strong> läuft, bis die Bedingung falsch wird.',
+    collect: '<strong>dauerhaft</strong> läuft endlos, <strong>wiederhole n mal</strong> zählt, <strong>solange</strong> läuft, bis die Bedingung falsch wird.',
     deliver: 'Mit <strong>sende Wert</strong> verschicke ich einen <strong>Namen</strong> und eine <strong>Zahl</strong>. Der Empfänger erkennt am Namen, was die Zahl bedeutet.',
     swarm: 'Ein <strong>Zustand</strong> ist eine Variable, die festlegt, wie sich das Programm gerade verhält. Ein <strong>Ereignis</strong> kann den Zustand wechseln.'
   };
@@ -158,7 +158,7 @@
     fan: `<p>Echte Bienen halten ihr Brutnest bei etwa 35 °C. Ist es zu warm, <strong>fächeln</strong> sie mit den Flügeln. Ist es zu kalt, <strong>zittern</strong> sie mit den Flugmuskeln und heizen.</p><p>Das sind <strong>drei Fälle</strong>. Dafür gibt es ${b('wenn … dann … sonst wenn … sonst')}: Der Calliope prüft die Bedingungen von oben nach unten und führt nur den <strong>ersten wahren</strong> Fall aus.</p>`,
     guard: `<p>Jeder Bienenstock hat einen eigenen <strong>Duft</strong>. Wächterinnen am Flugloch lassen nur Bienen mit dem richtigen Duft hinein.</p><p>Bei uns ist der Duft eine Zahl, die die <strong>Königin</strong> per <strong>Funk</strong> schickt. Funk erreicht nur Geräte in derselben <strong>Funkgruppe</strong> – das ist wie ein Kanal. ${b('sende Wert "duft" = 42')} schickt einen <strong>Namen</strong> und eine <strong>Zahl</strong>.</p><p>Mit <strong>UND</strong>, <strong>ODER</strong> und <strong>NICHT</strong> verbindest du Bedingungen.</p>`,
     dance: `<p>Hat eine Kundschafterin Blumen gefunden, tanzt sie im Stock den <strong>Schwänzeltanz</strong>. Die anderen Bienen lesen daraus ab, wohin sie fliegen müssen. Bei uns tanzt die Biene so viele Runden, wie die Blume Nummern hat.</p><p>Den Tanz baust du als <strong>Funktion</strong>: Du gibst einer Reihe von Befehlen einen Namen (<code>tanze</code>) und kannst sie überall <strong>aufrufen</strong>. Der <strong>Parameter</strong> <code>runden</code> sagt der Funktion, wie viele Runden sie tanzen soll.</p>`,
-    collect: `<p>Jetzt fliegt deine Biene wirklich: Das MotionKit fährt eine <strong>Flugroute</strong> (schwarze Linie) entlang. Jede Blume ist ein <strong>Querstreifen</strong>. Die Sammlerin zählt die Streifen, bis sie an der Blume aus dem Tanz ist.</p><p>Drei Schleifen kennst du jetzt:</p><ul><li>${b('dauerhaft')} – läuft endlos.</li><li>${b('wiederhole 4-mal')} – läuft eine feste Anzahl.</li><li>${b('während … mache')} – läuft, <strong>solange</strong> die Bedingung wahr ist.</li></ul>`,
+    collect: `<p>Jetzt fliegt deine Biene wirklich: Das MotionKit fährt eine <strong>Flugroute</strong> (schwarze Linie) entlang. Jede Blume ist ein <strong>Querstreifen</strong>. Die Sammlerin zählt die Streifen, bis sie an der Blume aus dem Tanz ist.</p><p>Drei Schleifen kennst du jetzt:</p><ul><li>${b('dauerhaft')} – läuft endlos.</li><li>${b('wiederhole 4 mal')} – läuft eine feste Anzahl.</li><li>${b('während … mache')} – läuft, <strong>solange</strong> die Bedingung wahr ist.</li></ul>`,
     deliver: `<p>Die Sammlerin bringt den Nektar in den Stock. Dazu wechselt sie die <strong>Funkgruppe</strong>: von der Paar-Gruppe in die <strong>Stock-Gruppe</strong> der Königin und wieder zurück.</p><p>Die Königin bekommt Nachrichten von allen Bienen. Am <strong>Namen</strong> (<code>"nektar"</code>) erkennt sie, was die Zahl bedeutet. Namen dürfen höchstens <strong>8 Zeichen</strong> lang sein.</p>`,
     swarm: `<p>Ein Bienenvolk verhält sich je nach Lage ganz anders: sammeln, fächeln, verteidigen, schwärmen. Das ist ein <strong>Zustand</strong>.</p><p>Im Programm ist ein Zustand einfach eine Variable (<code>modus</code>). Der ${b('dauerhaft')}-Block fragt sie ab und verhält sich passend. Die Königin <strong>wechselt</strong> den Zustand per Funk – für das ganze Volk auf einmal.</p>`
   };
@@ -190,7 +190,7 @@
           { title: 'Namen zeigen',
             text: `Lege darunter ${b('zeige Text')} und ziehe die runde Variable ${b('name')} hinein.` },
           { title: 'Flügelschlag',
-            text: `In ${b('dauerhaft')}: zwei ${b('zeige LEDs')} (Flügel oben, Flügel unten) mit je ${b('pausiere 150 ms')}. Bienen schlagen ihre Flügel über 200-mal pro Sekunde – schneller kann der Calliope nicht.` },
+            text: `In ${b('dauerhaft')}: zwei ${b('zeige LEDs')} (Flügel oben, Flügel unten) mit je ${b('pausiere (ms) 150')}. Bienen schlagen ihre Flügel über 200-mal pro Sekunde – schneller kann der Calliope nicht.` },
           { title: 'Summen',
             text: `Lege ${b('wenn Knopf A gedrückt')} auf eine freie Fläche und darin einen Ton aus <strong>Musik</strong>.` },
           { title: 'Testen',
@@ -249,7 +249,7 @@
           { title: 'Variable hunger',
             text: `Erstelle <code>hunger</code> und setze sie beim Start auf <strong>0</strong>. Die Blöcke aus Kapitel 2 kannst du auf die Seite schieben – nicht löschen, du brauchst sie nicht mehr, aber sie stören nicht.` },
           { title: 'Hunger wächst',
-            text: `In ${b('dauerhaft')}: ${b('pausiere 2000 ms')}, dann ${b('ändere hunger um 1')}.` },
+            text: `In ${b('dauerhaft')}: ${b('pausiere (ms) 2000')}, dann ${b('ändere hunger um 1')}.` },
           { title: 'Füttern',
             text: `In ${b('wenn Knopf A gedrückt')}: ${b('ändere hunger um -3')}. Das Minus tippst du einfach vor die Zahl.` },
           { title: 'Vergleichen',
@@ -349,9 +349,9 @@
           { title: 'Blume wählen',
             text: `Erstelle <code>blume</code> (Start: 1). Knopf A: ${b('ändere blume um 1')}. Wird <code>blume</code> größer als 3, setze sie wieder auf 1. Zeige danach die Nummer.` },
           { title: 'Funktion anlegen',
-            text: `Unter <strong>Fortgeschritten → Funktionen</strong>: ${b('Erstelle eine Funktion')}. Name: <code>tanze</code>. Füge einen <strong>Zahl-Parameter</strong> hinzu und nenne ihn <code>runden</code>.` },
+            text: `Unter <strong>Fortgeschritten → Funktionen</strong>: ${b('Funktion erstellen')}. Name: <code>tanze</code>. Füge einen <strong>Zahl-Parameter</strong> hinzu und nenne ihn <code>runden</code>.` },
           { title: 'Tanzen',
-            text: `In die Funktion: ${b('wiederhole runden-mal')} (aus <strong>Schleifen</strong>) mit zwei Tanzbildern. Danach ${b('sende Wert "tanz" = runden')}.` },
+            text: `In die Funktion: ${b('wiederhole runden mal')} (aus <strong>Schleifen</strong>) mit zwei Tanzbildern. Danach ${b('sende Wert "tanz" = runden')}.` },
           { title: 'Aufrufen',
             text: `Knopf B: ${b('Aufruf tanze(blume)')}. Beim Aufruf wird der Wert von <code>blume</code> an den Parameter <code>runden</code> übergeben.` },
           { title: 'Partner liest den Tanz',
@@ -384,7 +384,7 @@
           { title: 'Solange-Schleife',
             text: `Empfängt die Biene ${b('"tanz"')}: ${b('setze ziel auf value')}, ${b('setze streifen auf 0')}, dann ${b('während streifen < ziel mache')} → ${b('Aufruf schritt')}.` },
           { title: 'Nektar sammeln',
-            text: `Nach der Schleife: Motoren anhalten, RGB-LEDs gelb, ${b('wiederhole 3-mal')} eine Sammel-Animation. Erstelle <code>nektar</code> und ${b('ändere nektar um ziel')} – weiter entfernte Blumen geben mehr Nektar.` },
+            text: `Nach der Schleife: Motoren anhalten, RGB-LEDs gelb, ${b('wiederhole 3 mal')} eine Sammel-Animation. Erstelle <code>nektar</code> und ${b('ändere nektar um ziel')} – weiter entfernte Blumen geben mehr Nektar.` },
           { title: 'Testflug',
             text: 'Legt die Flugroute aus. Dein Partner tanzt Blume 2 – landet deine Biene am zweiten Streifen? Dann tauscht ihr die Rollen.' }
         ]
@@ -416,7 +416,7 @@
           'Der Rest aus Kapitel 6 und 7 funktioniert weiter.'
         ],
         hints: [
-          `Zwischen dem Wechsel der Funkgruppe und dem Senden hilft eine kurze Pause (${b('pausiere 100 ms')}).`,
+          `Zwischen dem Wechsel der Funkgruppe und dem Senden hilft eine kurze Pause (${b('pausiere (ms) 100')}).`,
           'Warum nutzt ihr für den Tanz nicht einfach auch die Stock-Gruppe? Probiert es aus, wenn alle Paare gleichzeitig tanzen.'
         ]
       }

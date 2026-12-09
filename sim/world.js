@@ -18,6 +18,7 @@ const US_MAX = 400;
 const LINE_W = 3.2;          // Breite der Linie im Pfad-Garten
 const LINE_SENSOR_X = 1.0;   // Abstand der Liniensensoren von der Mitte
 const LINE_SENSOR_Z = 5.5;   // wie weit vorne
+const TRAIL_COL = { hare: 0xd9480f, tortoise: 0x2b8a3e, bee1: 0xe8a200, bee2: 0x7b4fd6 };
 
 /* ---------- kleine Zufallsquelle (immer gleiche Gärten) ---------- */
 function rng(seed) {
@@ -66,6 +67,23 @@ export const GARDENS = {
       { t: 'circle', kind: 'stone', x: -75, z: -55, r: 8 }
     ],
     start: { hare: { x: -100, z: 30, yaw: Math.PI / 2 }, tortoise: { x: 100, z: -30, yaw: -Math.PI / 2 } }
+  },
+
+  /* ----- Bienenstock (Klasse 8) ----- */
+  // Wiese vor dem Stock: für alle Kapitel ohne MotionKit-Fahrt
+  stock: {
+    size: [200, 140], floor: 'lawn', flowers: 34, seed: 21, hive: { x: 0, z: -48 },
+    obstacles: [{ t: 'circle', kind: 'hive', x: 0, z: -48, r: 13 }],
+    start: { bee1: { x: -30, z: 5, yaw: Math.PI / 2 }, bee2: { x: 30, z: 5, yaw: -Math.PI / 2 } }
+  },
+  // Flugroute (Kap. 7): schmale Linie zwischen den Sensoren, Blumen = breite Querstreifen
+  flugroute: {
+    size: [220, 140], floor: 'paper', flowers: 0, seed: 23, hive: { x: -98, z: -24 },
+    obstacles: [{ t: 'circle', kind: 'hive', x: -98, z: -24, r: 11 }],
+    lines: [{ pts: [[-92, 0], [96, 0]], w: 1.2 }].concat(
+      [-45, -10, 25, 60].map(x => ({ pts: [[x, -7], [x, 7]], w: 3, stripe: true }))),
+    routeFlowers: [-45, -10, 25, 60],
+    start: { bee1: { x: -88, z: 0, yaw: Math.PI / 2 }, bee2: { x: -75, z: -45, yaw: Math.PI / 2 } }
   }
 };
 
@@ -228,7 +246,10 @@ export class World {
     // Boden
     const px = 1024, pz = Math.round(1024 * D / W);
     const floorTex = canvasTex(px, pz, (ctx, w, h) => {
-      if (g.floor === 'gravel') {
+      if (g.floor === 'paper') {
+        ctx.fillStyle = '#f6f1e4'; ctx.fillRect(0, 0, w, h);
+        noise(ctx, w, h, ['#efe8d6', '#f9f5ea', '#ebe3cf'], 5000, 3, r);
+      } else if (g.floor === 'gravel') {
         ctx.fillStyle = '#e9dfc9'; ctx.fillRect(0, 0, w, h);
         noise(ctx, w, h, ['#ddd1b6', '#f1e9d6', '#d4c7a9', '#e3d8bf', '#c9bc9f'], 9000, 3, r);
       } else {
@@ -251,6 +272,17 @@ export class World {
         ctx.closePath();
         ctx.stroke();
       }
+      (g.lines || []).forEach(ln => {
+        ctx.strokeStyle = '#1d1d1f';
+        ctx.lineWidth = ln.w * w / W;
+        ctx.lineCap = 'butt';
+        ctx.beginPath();
+        ln.pts.forEach(([x, z], i) => {
+          const sx = (x + W / 2) * w / W, sz = (z + D / 2) * h / D;
+          if (i) ctx.lineTo(sx, sz); else ctx.moveTo(sx, sz);
+        });
+        ctx.stroke();
+      });
     });
     const floor = new THREE.Mesh(new THREE.PlaneGeometry(W, D), new THREE.MeshLambertMaterial({ map: floorTex }));
     floor.rotation.x = -Math.PI / 2;
@@ -281,6 +313,7 @@ export class World {
 
     // Blumen (keine Hindernisse, nur am Rand)
     if (g.flowers) grp.add(this._flowers(W, D, g.flowers, r));
+    if (g.routeFlowers) grp.add(this._routeFlowers(g.routeFlowers));
 
     // Bäume außen
     grp.add(this._trees(W, D, r));
@@ -356,6 +389,30 @@ export class World {
         b.position.set(dx * o.r, o.r * 0.9, dz * o.r);
         g.add(b);
       });
+    } else if (o.kind === 'hive') {
+      // Bienenkorb aus Strohringen mit Flugloch
+      const straw = new THREE.MeshStandardMaterial({ color: 0xd9a441, roughness: 0.95 });
+      const R = o.r;
+      for (let i = 0; i < 7; i++) {
+        const f = i / 7;
+        const rr = R * Math.cos(f * Math.PI / 2.25);
+        const ring = new THREE.Mesh(new THREE.TorusGeometry(Math.max(1.5, rr - 1.6), 1.9, 8, 28), straw);
+        ring.rotation.x = Math.PI / 2;
+        ring.position.y = 1.9 + i * 3.1;
+        ring.castShadow = ring.receiveShadow = true;
+        g.add(ring);
+      }
+      const fill = new THREE.Mesh(new THREE.SphereGeometry(R - 1.2, 20, 12, 0, Math.PI * 2, 0, Math.PI / 2), straw);
+      fill.scale.y = 1.85;
+      fill.castShadow = true;
+      g.add(fill);
+      const hole = new THREE.Mesh(new THREE.CircleGeometry(2.2, 16), new THREE.MeshBasicMaterial({ color: 0x2a1a08 }));
+      hole.position.set(0, 3, R - 0.1);
+      g.add(hole);
+      const board = new THREE.Mesh(new THREE.BoxGeometry(R * 2.4, 1.2, R * 2.4), new THREE.MeshLambertMaterial({ color: 0x9a6b3f }));
+      board.position.y = -0.2;
+      board.receiveShadow = true;
+      g.add(board);
     } else if (o.kind === 'bed') {
       const box = new THREE.Mesh(new THREE.BoxGeometry(o.w, o.h, o.d), new THREE.MeshLambertMaterial({ color: 0xa8774b }));
       box.position.y = o.h / 2;
@@ -413,6 +470,40 @@ export class World {
     return g;
   }
 
+  // große Blumen neben den Querstreifen der Flugroute
+  _routeFlowers(xs) {
+    const g = new THREE.Group();
+    const cols = [0xff6f91, 0xffd166, 0xc77dff, 0xff9f43, 0x4cc9f0];
+    const stemMat = new THREE.MeshLambertMaterial({ color: 0x3c8d3a });
+    xs.forEach((x, i) => {
+      const fg = new THREE.Group();
+      const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.6, 12, 6), stemMat);
+      stem.position.y = 6;
+      fg.add(stem);
+      const petalMat = new THREE.MeshLambertMaterial({ color: cols[i % cols.length] });
+      for (let k = 0; k < 6; k++) {
+        const pt = new THREE.Mesh(new THREE.SphereGeometry(2.2, 10, 8), petalMat);
+        const a = k * Math.PI / 3;
+        pt.scale.set(1, 0.35, 0.6);
+        pt.position.set(Math.cos(a) * 2.6, 12.4, Math.sin(a) * 2.6);
+        pt.rotation.y = -a;
+        pt.castShadow = true;
+        fg.add(pt);
+      }
+      const mid = new THREE.Mesh(new THREE.SphereGeometry(1.6, 12, 8), new THREE.MeshLambertMaterial({ color: 0x8a5a12 }));
+      mid.position.y = 12.8;
+      mid.scale.y = 0.6;
+      fg.add(mid);
+      const leaf = new THREE.Mesh(new THREE.SphereGeometry(2, 8, 6), stemMat);
+      leaf.scale.set(1.4, 0.2, 0.6);
+      leaf.position.set(1.6, 4, 0);
+      fg.add(leaf);
+      fg.position.set(x, 0, 16);
+      g.add(fg);
+    });
+    return g;
+  }
+
   _trees(W, D, r) {
     const g = new THREE.Group();
     const trunkMat = new THREE.MeshLambertMaterial({ color: 0x8a5a35 });
@@ -467,7 +558,7 @@ export class World {
   resetRobot(kind) {
     const rb = this.robots[kind];
     if (!rb) return;
-    const s = this.garden.start[kind];
+    const s = this.garden.start[kind] || Object.values(this.garden.start)[0];
     rb.x = s.x; rb.z = s.z; rb.yaw = s.yaw;
     rb.motors = { left: { dir: 0, speed: 0 }, right: { dir: 0, speed: 0 } };
     rb.vl = rb.vr = 0;
@@ -550,9 +641,21 @@ export class World {
 
   _onLine(x, z) {
     const p = this.garden.path;
-    if (!p) return false;
-    for (let i = 1; i < p.length; i++) {
-      if (distToSegment(x, z, p[i - 1][0], p[i - 1][1], p[i][0], p[i][1]) <= LINE_W / 2) return true;
+    if (p) {
+      for (let i = 1; i < p.length; i++) {
+        if (distToSegment(x, z, p[i - 1][0], p[i - 1][1], p[i][0], p[i][1]) <= LINE_W / 2) return true;
+      }
+    }
+    for (const ln of this.garden.lines || []) {
+      const q = ln.pts;
+      for (let i = 1; i < q.length; i++) {
+        // gerade Enden wie auf Papier: Abstand quer zur Linie und innerhalb der Länge
+        const ax = q[i - 1][0], az = q[i - 1][1], bx = q[i][0], bz = q[i][1];
+        const vx = bx - ax, vz = bz - az, l = Math.hypot(vx, vz) || 1;
+        const along = ((x - ax) * vx + (z - az) * vz) / l;
+        const across = Math.abs((x - ax) * vz - (z - az) * vx) / l;
+        if (along >= 0 && along <= l && across <= ln.w / 2) return true;
+      }
     }
     return false;
   }
@@ -641,6 +744,7 @@ export class World {
       });
     }
     if (rb.head) rb.head.position.z = rb.headZ + Math.sin(t * 3) * 0.3;
+    if (rb.wings) rb.wings.forEach(w => { w.g.rotation.z = w.side * (0.15 + Math.sin(t * (14 + sp * 30)) * (0.25 + sp * 0.2)); });
     // kleiner Wackler beim Anstoßen
     rb.body.rotation.z = rb.bump > 0 ? Math.sin(t * 60) * 0.03 : 0;
   }
@@ -658,7 +762,7 @@ export class World {
       const geo = new THREE.BufferGeometry();
       geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(max * 3), 3));
       geo.setDrawRange(0, 0);
-      const line = new THREE.Line(geo, new THREE.LineBasicMaterial({ color: kind === 'hare' ? 0xd9480f : 0x2b8a3e }));
+      const line = new THREE.Line(geo, new THREE.LineBasicMaterial({ color: TRAIL_COL[kind] || 0x2b8a3e }));
       line.frustumCulled = false;
       this.scene.add(line);
       tr = this.trails[kind] = { line, count: 0, max, lx: null, lz: null };
@@ -864,7 +968,7 @@ function buildRobot(kind) {
     const tire = cast(new THREE.Mesh(new THREE.CylinderGeometry(WHEEL_R, WHEEL_R, 1.8, 24), std(0x1e1e22, { roughness: 0.9 })));
     tire.rotation.z = Math.PI / 2;
     w.add(tire);
-    const hub = new THREE.Mesh(new THREE.CylinderGeometry(WHEEL_R * 0.62, WHEEL_R * 0.62, 1.9, 16), std(kind === 'hare' ? 0xffb703 : 0x8ac926));
+    const hub = new THREE.Mesh(new THREE.CylinderGeometry(WHEEL_R * 0.62, WHEEL_R * 0.62, 1.9, 16), std(kind === 'hare' || kind === 'bee1' || kind === 'bee2' ? 0xffb703 : 0x8ac926));
     hub.rotation.z = Math.PI / 2;
     w.add(hub);
     const spoke = new THREE.Mesh(new THREE.BoxGeometry(1.95, 0.5, WHEEL_R * 1.1), std(0xffffff));
@@ -992,6 +1096,64 @@ function buildRobot(kind) {
     const nose = new THREE.Mesh(new THREE.SphereGeometry(0.55, 10, 8), pink);
     nose.position.set(0, 4.5, 7.0);
     body.add(nose);
+  } else if (kind === 'bee1' || kind === 'bee2') {
+    cal.position.set(0, 8.0, -1.2);
+    body.add(cal);
+    [[2.6, 1.6], [-2.6, 1.6], [2.6, -3.6], [-2.6, -3.6]].forEach(([x, z]) => {
+      const post = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.35, 3.6, 8), std(0xc8ccd2, { metalness: 0.6, roughness: 0.35 }));
+      post.position.set(x, 6.1, z);
+      body.add(post);
+    });
+    // gestreifter Hinterleib hinter dem Calliope
+    const stripeTex = canvasTex(64, 256, (ctx, w, h) => {
+      for (let i = 0; i < 6; i++) {
+        ctx.fillStyle = i % 2 ? '#2a2118' : (kind === 'bee1' ? '#f4b400' : '#f7c948');
+        ctx.fillRect(0, i * h / 6, w, h / 6);
+      }
+    });
+    const abdomen = cast(new THREE.Mesh(new THREE.SphereGeometry(3.6, 20, 16), std(0xffffff, { map: stripeTex, roughness: 0.8 })));
+    abdomen.scale.set(1, 0.85, 1.35);
+    abdomen.rotation.x = Math.PI / 2;
+    abdomen.position.set(0, 7.2, -8.6);
+    body.add(abdomen);
+    const sting = cast(new THREE.Mesh(new THREE.ConeGeometry(0.5, 2, 8), std(0x2a2118)));
+    sting.rotation.x = -Math.PI / 2;
+    sting.position.set(0, 7.0, -13.6);
+    body.add(sting);
+    // Flügel (durchsichtig, schlagen)
+    const wingMat = new THREE.MeshStandardMaterial({ color: 0xe8f6ff, transparent: true, opacity: 0.55, roughness: 0.2, side: THREE.DoubleSide, depthWrite: false });
+    const wings = [];
+    [1, -1].forEach(side => {
+      const wg = new THREE.Group();
+      const wing = new THREE.Mesh(new THREE.CircleGeometry(4.2, 20), wingMat);
+      wing.scale.set(1.5, 0.75, 1);
+      wing.rotation.x = -Math.PI / 2;
+      wing.position.set(side * 5.6, 0, -1.4);
+      wg.add(wing);
+      wg.position.set(side * 1.2, 11.2, -3.4);
+      body.add(wg);
+      wings.push({ g: wg, side });
+    });
+    parts.wings = wings;
+    // Fühler am Ultraschall-Brett
+    const dark = std(0x2a2118);
+    [1, -1].forEach(side => {
+      const ant = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 5, 6), dark);
+      ant.position.set(side * 1.6, 9.4, 6.9);
+      ant.rotation.z = -side * 0.35;
+      ant.rotation.x = 0.3;
+      body.add(ant);
+      const tip = new THREE.Mesh(new THREE.SphereGeometry(0.55, 8, 6), dark);
+      tip.position.set(side * 2.5, 11.6, 7.6);
+      body.add(tip);
+    });
+    // Beinchen
+    [-1, 1].forEach(sx => [-1, 0, 1].forEach(k => {
+      const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 3.2, 5), dark);
+      leg.position.set(sx * 5.3, 3.3, k * 3.2 - 1);
+      leg.rotation.z = sx * 0.7;
+      body.add(leg);
+    }));
   } else {
     // Panzer
     const shellTex = canvasTex(512, 256, (ctx, w, h) => {

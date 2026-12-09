@@ -129,6 +129,10 @@
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 8l-2 4 2 4M20 8l2 4-2 4"/><rect x="7" y="4" width="10" height="16" rx="2"/></svg>
             <span data-t="shake">Schütteln</span>
           </button>
+          <button class="pill" id="btnLogo">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 3l7.8 4.5v9L12 21l-7.8-4.5v-9z"/><circle cx="12" cy="12" r="2.5"/></svg>
+            <span data-t="logo">Logo</span>
+          </button>
           <button class="pill" id="btnClap">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
             <span data-t="clap">Klatschen</span>
@@ -142,6 +146,21 @@
           <button class="pin" data-pin="3">P3</button>
         </div>
         <p class="keys-hint" data-t="keysHint">Tastatur: A und B drücken</p>
+      </section>
+
+      <section class="card queen" id="queenCard" hidden>
+        <h2 class="card__title"><img src="img/bee-select.svg" alt="" width="22" height="22"> <span data-t="queenTitle">Königin (Calliope der Lehrkraft)</span></h2>
+        <dl class="readout">
+          <div><dt data-t="queenGroup">Stock-Funkgruppe</dt><dd id="qGroup">100</dd></div>
+          <div><dt data-t="queenModus">Modus</dt><dd id="qModus">1</dd></div>
+          <div><dt data-t="queenHoney">Klassenhonig</dt><dd><span id="qHoney">0</span> <span class="honey"><span id="qHoneyBar"></span></span></dd></div>
+        </dl>
+        <div class="board__row">
+          <button class="pill" data-q="duft"><b>A</b> <span data-t="queenDuft">Duft senden</span></button>
+          <button class="pill" data-q="modus"><b>B</b> <span data-t="queenNext">Modus weiter</span></button>
+          <button class="pill" data-q="umzug"><b>A+B</b> <span data-t="queenMove">Umzug</span></button>
+        </div>
+        <p class="keys-hint" data-t="queenHint">Wie Knopf A, Knopf B und A+B auf dem Calliope der Königin.</p>
       </section>
 
       <section class="card">
