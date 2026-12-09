@@ -39,7 +39,17 @@ window.UI_EXTRA = {
     ariaClose: "Schließen",
     ariaLang: "Sprache wählen",
     pythonTitle: "Python-Modus",
-    openSimulatorTitle: "Garten-Simulator in neuem Tab öffnen"
+    openSimulatorTitle: "Garten-Simulator in neuem Tab öffnen",
+    beeSection: "Klasse 8: Weiter geht's im Bienenstock",
+    beeName: "Die Arbeiterbiene",
+    beeDesc: "Fleißig, vernetzt, ein Teil des Volkes.<br>Sie putzt, wacht, tanzt und fliegt – und hört auf die Königin.",
+    ariaChooseBee: "Bienenstock (Klasse 8) wählen",
+    beeTeacherTab: "Bienenstock (Kl. 8)",
+    beeGroup1: "Schlüpfen & erste Jobs",
+    beeGroup2: "Im Stock",
+    beeGroup3: "Ausfliegen",
+    beeGroup4: "Das Volk",
+    merkeCopyBee: "Das steht auch auf deiner Wabe:"
   },
   en: {
     pageTitle: "Hare & Tortoise — An Algorithmic Journey",
@@ -76,7 +86,17 @@ window.UI_EXTRA = {
     ariaClose: "Close",
     ariaLang: "Choose language",
     pythonTitle: "Python mode",
-    openSimulatorTitle: "Open the garden simulator in a new tab"
+    openSimulatorTitle: "Open the garden simulator in a new tab",
+    beeSection: "Year 8: on to the beehive (German only)",
+    beeName: "The worker bee",
+    beeDesc: "Busy, connected, part of the colony.<br>She cleans, guards, dances and flies – and listens to the queen.",
+    ariaChooseBee: "Choose the beehive (year 8)",
+    beeTeacherTab: "Beehive (year 8)",
+    beeGroup1: "Hatching & first jobs",
+    beeGroup2: "Inside the hive",
+    beeGroup3: "Flying out",
+    beeGroup4: "The colony",
+    merkeCopyBee: "This is also on your honeycomb sheet:"
   },
   uk: {
     pageTitle: "Заєць і Черепаха — Алгоритмічна подорож",

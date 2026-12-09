@@ -35,6 +35,13 @@
   --tortoise-light: #d4f0e4;
   --tortoise-glow: rgba(58, 138, 110, 0.15);
 
+  /* Bee palette (Bienenstock, Klasse 8) */
+  --bee-primary: #a86a00;
+  --bee-secondary: #e8b10f;
+  --bee-bg: #fff8e1;
+  --bee-light: #fdecb3;
+  --bee-glow: rgba(168, 106, 0, 0.15);
+
   /* Typography */
   --font-serif: 'Merriweather', Georgia, 'Times New Roman', serif;
   --font-sans: 'Source Sans 3', 'Segoe UI', system-ui, -apple-system, sans-serif;
@@ -72,6 +79,13 @@
   --accent-light: var(--tortoise-secondary);
   --accent-bg: var(--tortoise-bg);
   --accent-glow: var(--tortoise-glow);
+}
+
+[data-theme="bee"] {
+  --accent: var(--bee-primary);
+  --accent-light: var(--bee-secondary);
+  --accent-bg: var(--bee-bg);
+  --accent-glow: var(--bee-glow);
 }
 
 /* --- Reset & Base --- */
@@ -2101,4 +2115,69 @@ a:hover {
 .narrative__text {
   min-width: 0;
   overflow-wrap: anywhere;
+}
+
+/* --- Bienenstock (Klasse 8) auf der Startseite --- */
+.grade8 {
+  margin: 2.5rem auto 0;
+  padding-top: 1.75rem;
+  border-top: 1px dashed var(--border-medium);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+}
+
+.grade8__title {
+  font-family: var(--font-serif);
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+  text-align: center;
+}
+
+.story-card--bee {
+  width: min(560px, 100%);
+  display: grid;
+  grid-template-columns: 120px 1fr;
+  column-gap: 1.25rem;
+  align-items: center;
+  text-align: left;
+  padding: 1.25rem 1.5rem;
+}
+
+.story-card--bee .story-card__image {
+  grid-row: span 2;
+  width: 120px;
+  height: 120px;
+  margin: 0;
+  background: var(--bee-light);
+}
+
+.story-card--bee .story-card__name {
+  margin-bottom: 0.3rem;
+  align-self: end;
+}
+
+.story-card--bee .story-card__desc {
+  align-self: start;
+}
+
+.story-card--bee::before {
+  background: linear-gradient(90deg, var(--bee-primary), var(--bee-secondary));
+}
+
+.story-card--bee:hover {
+  border-color: var(--bee-secondary);
+}
+
+@media (max-width: 560px) {
+  .story-card--bee {
+    grid-template-columns: 1fr;
+    text-align: center;
+  }
+  .story-card--bee .story-card__image {
+    grid-row: auto;
+    margin: 0 auto 1rem;
+  }
 }

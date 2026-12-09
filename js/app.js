@@ -15,17 +15,33 @@
     { key: 'groupBonus2', from: 7, to: 8, bonus: true }
   ];
 
+  /* Bienenstock (Klasse 8): 3 + 2 + 2 + 2 Kapitel, keine Bonus-Stufen */
+  const BEE_GROUPS = [
+    { key: 'beeGroup1', from: 0, to: 2, bonus: false },
+    { key: 'beeGroup2', from: 3, to: 4, bonus: false },
+    { key: 'beeGroup3', from: 5, to: 6, bonus: false },
+    { key: 'beeGroup4', from: 7, to: 8, bonus: false }
+  ];
+
+  /* Bild und Name je Pfad */
+  const PATH_INFO = {
+    hare: { img: 'img/hare-select.png', name: 'hareName' },
+    tortoise: { img: 'img/tortoise-select.png', name: 'tortoiseName' },
+    bee: { img: 'img/bee-select.svg', name: 'beeName' }
+  };
+
   /* Kapitel, bei denen vor dem Weiterblättern nach dem Merksatz gefragt wird */
   const MERK_CHECK_CHAPTERS = [0, 1];
 
   function getGroup(index) {
-    return GROUPS.find(g => index >= g.from && index <= g.to) || GROUPS[0];
+    const groups = state.path === 'bee' ? BEE_GROUPS : GROUPS;
+    return groups.find(g => index >= g.from && index <= g.to) || groups[0];
   }
 
   /* --- State --- */
   const state = {
     lang: 'de',
-    path: null,       // 'hare' or 'tortoise'
+    path: null,       // 'hare', 'tortoise' oder 'bee'
     chapter: 0,       // 0-indexed
     lrs: false,
     python: false,
@@ -76,7 +92,7 @@
     const ok = /^https:\/\//.test(url);
     const show = {
       Landing: ok && !state.path,
-      Chapter: ok && !!state.path && state.chapter === 4
+      Chapter: ok && !!state.path && state.path !== 'bee' && state.chapter === 4
     };
     ['Landing', 'Chapter'].forEach(k => {
       const box = document.querySelector('#edukiHint' + k);
@@ -201,6 +217,8 @@
     // Story selection
     $('#chooseHare').addEventListener('click', () => selectStory('hare'));
     $('#chooseTortoise').addEventListener('click', () => selectStory('tortoise'));
+    const chooseBee = $('#chooseBee');
+    if (chooseBee) chooseBee.addEventListener('click', () => selectStory('bee'));
 
     // Language selector
     $$('.btn-lang').forEach(btn => {
@@ -400,13 +418,15 @@
     const path = state.path;
 
     // Animal info
-    const isHare = path === 'hare';
-    els.sidebarAnimalImg.src = isHare ? 'img/hare-select.png' : 'img/tortoise-select.png';
-    els.sidebarAnimalImg.alt = isHare ? ui.hareName : ui.tortoiseName;
-    els.sidebarAnimalName.textContent = isHare ? ui.hareName : ui.tortoiseName;
+    const info = PATH_INFO[path] || PATH_INFO.hare;
+    els.sidebarAnimalImg.src = info.img;
+    els.sidebarAnimalImg.alt = ui[info.name] || '';
+    els.sidebarAnimalName.textContent = ui[info.name] || '';
 
-    // Chapter list
-    const chapters = content.chapters[path];
+    // Chapter list (Sprachen ohne eigene Kapitel: Titel aus der Rückfallsprache)
+    const chapters = (content.chapters && content.chapters[path])
+      || (contentMap[fallbackLang(state.lang)] && contentMap[fallbackLang(state.lang)].chapters[path])
+      || contentMap.de.chapters[path] || [];
     els.chapterList.innerHTML = '';
 
     for (let i = 0; i < TOTAL_CHAPTERS; i++) {
@@ -530,7 +550,7 @@
     if (chapter.merksatz) {
       html += `
         <div class="merksatz" id="merksatzBox">
-          <div class="merksatz__label">✏️ ${ui.merkeCopy || 'Schreib das in deinen Hefter:'}</div>
+          <div class="merksatz__label">✏️ ${(state.path === 'bee' && ui.merkeCopyBee) || ui.merkeCopy || 'Schreib das in deinen Hefter:'}</div>
           <p class="merksatz__text">${chapter.merksatz}</p>
         </div>`;
     }
@@ -701,6 +721,7 @@
     // Merksatz-Checker: in Kapitel 1 und 2 vor dem Weiterblättern nachfragen
     const merkKey = `${state.path}-${state.chapter}`;
     if (index > state.chapter
+        && state.path !== 'bee'
         && MERK_CHECK_CHAPTERS.includes(state.chapter)
         && !merkConfirmed.has(merkKey)) {
       askMerk(index);
@@ -835,20 +856,22 @@
 
       function renderSolutionsView(activePath) {
         const solutions = (window.CONTENT_DE && window.CONTENT_DE.teacherSolutions) || {};
-        const hareData = solutions.hare || [];
-        const tortoiseData = solutions.tortoise || [];
-        const data = activePath === 'hare' ? hareData : tortoiseData;
+        const data = solutions[activePath] || [];
 
         const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
         let chaptersHtml = '';
-        data.forEach(item => {
+        const items = (activePath === 'bee' && solutions.queen) ? [solutions.queen, ...data] : data;
+        items.forEach(item => {
           let inner = '';
           if (item.note) {
             inner += `<p class="solution-note">${item.note}</p>`;
           }
           if (item.code) {
             inner += `<pre>${esc(item.code)}</pre>`;
+          }
+          if (item.js) {
+            inner += `<details class="hint"><summary>JavaScript (MakeCode)</summary><pre>${esc(item.js)}</pre></details>`;
           }
           chaptersHtml += `
             <div class="teacher-solution-chapter">
@@ -869,6 +892,7 @@
             <div class="teacher-path-tabs">
               <button class="teacher-path-tab ${activePath === 'hare' ? 'active' : ''}" data-path="hare">🐇 ${u.hareName || ''}</button>
               <button class="teacher-path-tab ${activePath === 'tortoise' ? 'active' : ''}" data-path="tortoise">🐢 ${u.tortoiseName || ''}</button>
+              <button class="teacher-path-tab ${activePath === 'bee' ? 'active' : ''}" data-path="bee">🐝 ${u.beeTeacherTab || u.beeName || ''}</button>
             </div>
             ${chaptersHtml}
             ${edukiHtml}

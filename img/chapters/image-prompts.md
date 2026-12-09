@@ -203,3 +203,20 @@ A beautiful, climactic storybook illustration from the tortoise's perspective of
 - **DALL-E 3** — gute Prompt-Treue
 - **Stable Diffusion** (mit LoRA für Illustration-Stil)
 - **Leonardo.ai** — gute Alternative für Watercolor-Stil
+
+---
+
+## Bienenstock (Klasse 8) — `img/bee-select.svg`, `img/chapters/bee/b1.svg` … `b9.svg`
+
+Die Bienen-Bilder sind zurzeit einfache SVG-Zeichnungen. Wer sie durch Aquarell-Bilder im Stil der Hase-und-Schildkröte-Bilder ersetzen möchte, kann diese Prompts nutzen (Stil-Suffix von oben anhängen, Dateiname beibehalten oder in `js/content-bienen-de.js` anpassen).
+
+- **bee-select** — A friendly young worker bee sitting on a glowing Calliope mini circuit board inside a honeycomb, honey-gold and warm amber watercolor, curious eyes, translucent wings. No text.
+- **b1 Schlüpfen** — A young bee hatching from a wax honeycomb cell, cracking the cap, small LED lights glowing on a circuit board nearby. No text.
+- **b2 Putzbiene** — A bee cleaning honeycomb cells with a tiny brush; some cells shine clean, others still dusty; a small counter of glowing dots. No text.
+- **b3 Ammenbiene** — A caring bee feeding a hungry larva in a cell with a drop of nectar; a tiny clock in the background. No text.
+- **b4 Fächlerin** — A bee fanning its wings at the hive entrance, wind swirls, a thermometer, sun on one side and frost on the other. No text.
+- **b5 Wächterin** — A guard bee at the hive entrance checking an arriving bee, soft radio waves in the air, a green check and a red cross as glowing symbols. No text.
+- **b6 Kundschafterin** — A bee performing the waggle dance in a figure-eight on the honeycomb, other bees watching, a flower in the distance. No text.
+- **b7 Sammlerin** — A small robot car carrying a bee along a black line through a meadow, flowers marking stripes across the path. No text.
+- **b8 Honig abliefern** — The queen bee with a small crown receiving nectar from worker bees, a honey jar filling up. No text.
+- **b9 Schwarm** — A swarm of bees flying in a sweeping curve towards a new hive, led by the queen. No text.
