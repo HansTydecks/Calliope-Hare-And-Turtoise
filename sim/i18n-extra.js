@@ -5,7 +5,7 @@
 const footerDe = {
   footerMade: 'Entwickelt für Lernende und Lehrende', footerApps: 'Weitere Apps', footerContact: 'Kontakt',
   footerImprint: 'Impressum', footerPrivacy: 'Datenschutz', footerLinks: 'Links',
-  footerWorksheets: 'Arbeitsblätter (PDF):', footerWsHare: 'Hase (Kl. 7)', footerWsTortoise: 'Schildkröte (Kl. 7)', footerWsBee: 'Bienen-Waben (Kl. 8)',
+  footerWorksheets: 'Arbeitsblätter (PDF):', footerWsHare: 'Hase (Kl. 7)', footerWsTortoise: 'Schildkröte (Kl. 7)', footerWsBee: 'Biene (Kl. 8)',
   lrs: 'LRS-Modus', lrsTitle: 'LRS-Modus ein- oder ausschalten: größere, klarere Schrift und mehr Abstand zum Lesen',
   langLabel: 'Sprache wählen'
 };
@@ -15,7 +15,7 @@ export const EXTRA = {
   en: {
     footerMade: 'Made for learners and teachers', footerApps: 'More apps', footerContact: 'Contact',
     footerImprint: 'Legal notice (Impressum)', footerPrivacy: 'Privacy (Datenschutz)', footerLinks: 'Links',
-    footerWorksheets: 'Worksheets (PDF, German):', footerWsHare: 'Hare (year 7)', footerWsTortoise: 'Tortoise (year 7)', footerWsBee: 'Bee honeycombs (year 8)',
+    footerWorksheets: 'Worksheets (PDF, German):', footerWsHare: 'Hare (year 7)', footerWsTortoise: 'Tortoise (year 7)', footerWsBee: 'Bee (year 8)',
     lrs: 'Dyslexia mode', lrsTitle: 'Turn dyslexia mode on or off: larger, clearer text and more spacing for easier reading',
     langLabel: 'Choose language'
   },
