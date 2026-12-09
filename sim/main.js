@@ -4,8 +4,8 @@
    Calliope-Bedienfeld, Sensoren an die Worker schicken.
    ============================================= */
 
-import { World } from './world.js?v=20261209b';
-import { EXTRA } from './i18n-extra.js?v=20261209b';
+import { World } from './world.js?v=20261209c';
+import { EXTRA } from './i18n-extra.js?v=20261209c';
 
 /* ---------- Texte ---------- */
 const T = {
@@ -431,7 +431,7 @@ function startProgram(k, source, name) {
   s.status = 'running';
   s.display = null;
   if (world) { world.addRobot(k); world.resetRobot(k); }
-  const w = new Worker('sim/worker.js?v=20261209b');
+  const w = new Worker('sim/worker.js?v=20261209c');
   s.worker = w;
   w.onmessage = e => onWorkerMessage(k, w, e.data);
   w.onerror = e => { e.preventDefault(); onWorkerMessage(k, w, { type: 'error', stage: 'run', message: e.message }); };
